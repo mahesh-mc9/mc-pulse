@@ -4526,7 +4526,7 @@ html.dark .mob-bottom-inner {
             <option value="ICICI Coral CC XX5678">ICICI Coral CC XX5678</option>
             <option value="ICICI MMT CC XX5679">ICICI MMT CC XX5679</option>
             <option value="ICICI CC XX5670">ICICI CC XX5670</option>
-            <option value="bnpl_a BNPL">bnpl_a BNPL</option>
+            <option value="Sample BNPL Account">Sample BNPL Account</option>
             <option value="SBI Bank">SBI Bank</option>
             <option value="Axis Bank">Axis Bank</option>
             <option value="Other">Other</option>
@@ -5310,7 +5310,7 @@ html.dark .mob-bottom-inner {
     function getLoanMeta() { const s = lsGet(LS_LOANS, {}); return (s && typeof s === 'object') ? s : {}; }
     function getActiveEMILenders() {
       const byLender = {};
-      TXNS.filter(t => t.ty === 'Loan EMI' && t.dc === 'Debit' && t.mer !== 'bnpl_b').forEach(t => {
+      TXNS.filter(t => t.ty === 'Loan EMI' && t.dc === 'Debit' && t.mer !== 'Excluded BNPL').forEach(t => {
         if (!byLender[t.mer]) byLender[t.mer] = [];
         byLender[t.mer].push(t);
       });
@@ -5823,7 +5823,7 @@ html.dark .mob-bottom-inner {
             <div class="bgt-inv-tile">
               <div class="bgt-inv-k">1. High-APR Loan Prepay (40%)</div>
               <div class="bgt-inv-v tab" style="color:var(--error)">${inr(invPrepay,0)}/mo</div>
-              <div class="bgt-inv-d">Target <strong>personal_loan/moneyview (31%)</strong> first — guaranteed 31% saved beats market returns.</div>
+              <div class="bgt-inv-d">Target your highest-interest loan first — guaranteed interest saved beats most market returns.</div>
             </div>
             <div class="bgt-inv-tile">
               <div class="bgt-inv-k">2. Equity Index / Flexi-Cap SIP (40%)</div>
@@ -5866,7 +5866,7 @@ html.dark .mob-bottom-inner {
             <div style="font-size:10px;color:var(--muted-foreground)">${invRows.length} SIP / investment txn${invRows.length===1?'':'s'} logged</div>
           </div>
           <div class="iv-ref-card" onclick="go('transactions',{fTy:'Loan EMI',fCat:'ALL',q:''})" style="cursor:pointer">
-            <div style="font-size:10.5px;color:var(--muted-foreground);font-weight:600">Fixed Loan EMIs (excl. bnpl_b)</div>
+            <div style="font-size:10.5px;color:var(--muted-foreground);font-weight:600">Fixed Loan EMIs</div>
             <div style="font-size:14px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--error);margin-top:2px">${inr(activeEMI,0)}/mo</div>
             <div style="font-size:10px;color:var(--muted-foreground)">${(activeEMI/sal*100).toFixed(1)}% of salary · Drops ₹13,638 by May ’27</div>
           </div>
@@ -5899,7 +5899,7 @@ html.dark .mob-bottom-inner {
         notes: 'Sample loan record — replace with your own loans.'
       }
     };
-    const CLOSED_LOANS_NOTE = 'Excluded / inactive: <strong>bnpl_b</strong> (BNPL pay-later ₹398.50/mo, ignored per your preference) · <strong>ICICI App XX1110</strong> (rejected 23 Oct 2026) · <strong>Loan C XX1711</strong> (closed, NOC 30 Jul 2022).';
+    const CLOSED_LOANS_NOTE = 'Demo Template: Add your own active or closed loans & NOCs under Accounts → Vault & NOCs.';
 
 
     // ---- DEDICATED LIVE-REDUCING LOANS HUB (Cards -> Loans) ----
@@ -6013,8 +6013,8 @@ html.dark .mob-bottom-inner {
               <span class="tab" style="font-weight:700;color:#059669">+${inr(janMarExtra,0)} extra cash</span>
             </div>
             <div style="color:var(--muted-foreground)">
-              Priority: <strong>1.</strong> bnpl_a (${inr(lazy,0)} @ 36%) → <strong>2.</strong> personal_loan (${inr(whiz,0)} @ 31%) → <strong>3.</strong> ICICI CC (${ccOver9k>0?`pay ${inr(ccOver9k,0)} to hit ≤30%`:'already ≤30%'}) → <strong>4.</strong> DSP (${inr(dsp,0)} @ 13.74%)<br>
-              Buffer left for <strong>Apr ’27 Gold Loans (₹1,75,000)</strong>: <strong class="tab" style="color:var(--foreground)">~${inr(leftover,0)}</strong>
+              Priority: <strong>1.</strong> Highest-APR debt first → <strong>2.</strong> Build 6-month emergency fund → <strong>3.</strong> Increase monthly SIPs<strong>4.</strong> DSP (${inr(dsp,0)} @ 13.74%)<br>
+              Remaining monthly surplus buffer: <strong class="tab" style="color:var(--foreground)">~${inr(leftover,0)}</strong>
             </div>
           </div>`;
         })()}
@@ -6027,10 +6027,10 @@ html.dark .mob-bottom-inner {
         ${sub === 'secured' ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">${secLoans.map(cardHTML).join('')}</div>` : ''}
         ${sub === 'closed' ? `<div class="fin-list">
           <div class="fin-row"><div><strong>Loan B Consumer •••• 8370</strong><div style="font-size:10.5px;color:var(--muted-foreground)">₹30,748 sanctioned · Final ₹2,555 EMI Dec 2026</div></div><span class="badge ok">Completing</span></div>
-          <div class="fin-row"><div><strong>Loan A •••• 1101</strong><div style="font-size:10.5px;color:var(--muted-foreground)">₹1,00,000 sanctioned · Final ₹5,388 EMI on 05 Jan 2027</div></div><span class="badge warn">1 EMI left</span></div>
-          <div class="fin-row"><div><strong>Loan C Closed Loan •••• 1711</strong><div style="font-size:10.5px;color:var(--muted-foreground)">Closed cleanly · NOC issued 30 Jul 2022</div></div><span class="badge ok">Closed ✓</span></div>
-          <div class="fin-row"><div><strong>SBI Gold Loan •••• 3075</strong><div style="font-size:10.5px;color:var(--muted-foreground)">Closed 17 Apr 2026 (₹0 balance)</div></div><span class="badge ok">Closed ✓</span></div>
-          <div style="font-size:11px;color:var(--muted-foreground);padding:8px 4px">Excluded per your preference: <strong>bnpl_b</strong> (•••• 1109).</div>
+          <div class="fin-row"><div><strong>Loan A •••• 1101</strong><div style="font-size:10.5px;color:var(--muted-foreground)">Demo milestone · Track final EMI payoff dates automatically</div></div><span class="badge warn">1 EMI left</span></div>
+          <div class="fin-row"><div><strong>Sample Closed Loan •••• 0001</strong><div style="font-size:10.5px;color:var(--muted-foreground)">Closed cleanly · Demo NOC record</div></div><span class="badge ok">Closed ✓</span></div>
+          
+          <div style="font-size:11px;color:var(--muted-foreground);padding:8px 4px">Tip: You can hide or exclude any closed/inactive BNPL account from your EMI totals.</div>
         </div>` : ''}
         <div style="display:flex;justify-content:flex-end;margin-top:12px">
           <button onclick="setCardsSub('vault')" class="fin-chip on" style="padding:6px 12px;font-size:11.5px;cursor:pointer">Next: Snowball &amp; NOC Vault →</button>
@@ -6119,19 +6119,10 @@ html.dark .mob-bottom-inner {
             </div>`;
           }).join('')}
         </div>
-        <div style="margin-top:12px;padding:11px 13px;border-radius:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25)">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
-            <strong style="font-size:12px;color:#b45309">Secured Gold Loans (Non-EMI · Bullet Maturity Apr 2027)</strong>
-            <span class="tab" style="font-size:12px;font-weight:700;color:#b45309">Total: ₹1,75,000</span>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;font-size:11.5px">
+        <div style="padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--border);margin-top:10px;font-size:11.5px;color:var(--muted-foreground)"><strong style="color:var(--foreground)">Secured / Bullet Loans:</strong> None active in demo mode — add your own loans in the <strong>Accounts → Loans</strong> tab.</div>
             <div style="padding:7px 9px;border-radius:9px;background:var(--card);border:1px solid var(--border)">
-              <strong>SBI Gold Loan ·••• 1107</strong> <span style="color:#059669;font-size:10.5px">STD · 8.70%</span>
-              <div style="color:var(--muted-foreground);margin-top:2px">Bal: <strong class="tab" style="color:var(--foreground)">₹75,000</strong> · Collateral: ₹2,31,380 · Due Apr 2027</div>
-            </div>
-            <div style="padding:7px 9px;border-radius:9px;background:var(--card);border:1px solid var(--border)">
-              <strong>Indian Bank Gold ·••• 1108</strong> <span style="color:#059669;font-size:10.5px">STD · 9.00%</span>
-              <div style="color:var(--muted-foreground);margin-top:2px">Bal: <strong class="tab" style="color:var(--foreground)">₹1,00,000</strong> · Sanctioned: ₹3,10,000 · Due Apr 2027</div>
+              <strong>Sample Secured Loan •••• 0002</strong> <span style="color:#059669;font-size:10.5px">STD · 9.00%</span>
+              <div style="color:var(--muted-foreground);margin-top:2px">Bal: <strong class="tab" style="color:var(--foreground)">₹1,00,000</strong> · Demo placeholder · Due Apr 2027</div>
             </div>
           </div>
         </div>
@@ -6389,7 +6380,7 @@ html.dark .mob-bottom-inner {
       if (/1234|icici bank/i.test(low)) acc = 'ICICI Bank ****1234';
       else if (/5678|coral/i.test(low)) acc = 'ICICI Coral CC XX5678';
       else if (/5679|mmt/i.test(low)) acc = 'ICICI MMT CC XX5679';
-      else if (/bnpl_a/i.test(low)) acc = 'bnpl_a BNPL';
+      else if (/Sample BNPL/i.test(low)) acc = 'Sample BNPL Account';
 
       // Apply to modal
       modalCtx.ty = ty;
@@ -6430,8 +6421,8 @@ html.dark .mob-bottom-inner {
       const st = getPaydayState(mk);
       const steps = [
         { id: 'sal', title: `Confirm salary credit (${inr(sal, 0)})`, sub: 'Verify bank credit & update salary if changed' },
-        { id: 'emi', title: `Keep ${inr(activeEMI, 0)} reserved for 6 EMIs`, sub: 'Bajaj, moneyview, LoanA, HDB, ICICI PL, DSP (2nd–7th)' },
-        { id: 'sip', title: 'Confirm mutual_fund auto-SIPs (₹4,000)', sub: 'JM Mid Cap ₹2,000 + Kotak Mid Cap ₹2,000 on 1st–2nd' },
+        { id: 'emi', title: `Keep ${inr(activeEMI, 0)} reserved for monthly EMIs`, sub: 'Active bank & loan auto-debits (2nd–7th)' },
+        { id: 'sip', title: 'Confirm monthly auto-SIPs', sub: 'Index Fund & Equity SIPs on 1st–5th' },
         { id: 'bills', title: 'Clear card & utility bills before due date', sub: 'Check Upcoming Bills & Dues and tap Mark Paid' },
         { id: 'cap', title: 'Review Ideal Living category caps', sub: 'Check monthly variance & adjust caps if needed' },
       ];
@@ -7159,7 +7150,7 @@ function prepaySimHTML() {
     </div>
     <div class="fin-grid-3">
       <div class="fin-tile">
-        <div class="fin-k">personal_loan Closes In</div>
+        <div class="fin-k">Demo Loan Closes In</div>
         <div class="fin-v tab" style="color:#0d9488">${boostRes.months} mo</div>
         <div class="fin-s">vs ${baseRes.months} mo normal (${mosSaved} mo saved)</div>
       </div>
@@ -7223,7 +7214,7 @@ function cardGuardHTML() {
         <strong style="color:#059669">CIBIL Score: 770</strong>
         <span style="color:var(--muted-foreground)"> (10 Dec 2026) · Overdue: <strong style="color:var(--foreground)">₹0</strong> · 2026 Enquiries: <strong style="color:#d97706">19</strong></span>
       </div>
-      <div style="font-size:11px;color:var(--muted-foreground)">Pause new credit apps for 6m + clear bnpl_a (36% APR) to reach 790+</div>
+      <div style="font-size:11px;color:var(--muted-foreground)">Pause new credit apps for 6m + clear Sample BNPL (36% APR) to reach 790+</div>
     </div>
     <div class="fin-list">
       ${cardsArr.map(c => `<div class="fin-row">
@@ -7610,7 +7601,7 @@ function salaryOfferHTML() {
   </section>`;
 }
 
-// FEATURE 8: MC Studios Side-Income & Profit Tracker — Trends tab
+// FEATURE 8: Personal Side-Income & Profit Tracker — Trends tab
 function mcStudiosHTML() {
   const list = Array.isArray(FIN15.studioItems) ? FIN15.studioItems : [];
   const rev = list.filter(x => x.type === 'IN').reduce((s, x) => s + x.amt, 0);
@@ -7620,7 +7611,7 @@ function mcStudiosHTML() {
   return `<section class="card card-lift stagger" style="--i:3">
     <div class="sh">
       <div class="sh-l">
-        <h2>MC Studios · Side-Income &amp; Gear Tracker</h2>
+        <h2>Personal · Side-Income &amp; Gear Tracker</h2>
         <div class="sh-sub">Track photography &amp; filmmaking bookings separately from your regular salary</div>
       </div>
       <div style="display:flex;gap:6px">
@@ -7640,7 +7631,7 @@ function mcStudiosHTML() {
         <div class="fin-s">${list.filter(x=>x.type==='OUT').length} expense${list.filter(x=>x.type==='OUT').length===1?'':'s'}</div>
       </div>
       <div class="fin-tile">
-        <div class="fin-k">Net MC Studios Profit</div>
+        <div class="fin-k">Net Personal Profit</div>
         <div class="fin-v tab" style="color:${net>=0?'#0d9488':'var(--error)'}">${net>=0?'+':''}${inr(net,0)}</div>
         <div class="fin-s">${rev>0 ? `${Math.round(net/rev*100)}% profit margin` : 'Log your first booking above'}</div>
       </div>
@@ -7967,7 +7958,7 @@ function netWorthProjHTML() {
     <div class="sh">
       <div class="sh-l">
         <h2>Net Worth &amp; Debt-Free Projection (2027–2028)</h2>
-        <div class="sh-sub">Estimated trajectory as LoanA (Jan ’27), Bajaj+HDB (May ’27) &amp; personal_loan (Dec ’27) close + SIPs compound</div>
+        <div class="sh-sub">Estimated trajectory as active EMIs finish and monthly SIPs compound (Demo projection)</div>
       </div>
       <span class="iv-badge good">Dec ’28: ${inr(endPt.nw,0)}</span>
     </div>
@@ -7985,7 +7976,7 @@ function netWorthProjHTML() {
         ${[0, 5, 11, 17, 23].map(idx => {
           const p = pts[idx];
           return `<circle cx="${xAt(idx).toFixed(1)}" cy="${yAt(p.nw).toFixed(1)}" r="4" fill="#0d9488" stroke="#fff" stroke-width="1.5"/>
-            <text x="${xAt(idx).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted-foreground)">${p.lbl}</text>`;
+            <text x="${xAt(idx).toFixed(1)}" y="${H - 6}" text-anchor="${idx===0?'start':(idx===23?'end':'middle')}" font-size="10" fill="var(--muted-foreground)">${p.lbl}</text>`;
         }).join('')}
       </svg>
     </div>
@@ -8279,7 +8270,7 @@ function buyVsInvestHTML() {
     <div class="sh">
       <div class="sh-l">
         <h2>Impulse "Buy vs. Invest" Cooldown Calculator</h2>
-        <div class="sh-sub">Work-hours calculated at <strong>${inr(sal,0)}/mo</strong> (~${inr(Math.round(hrRate),0)}/hr) &amp; 36% bnpl_a / 31% personal_loan rates</div>
+        <div class="sh-sub">Work-hours calculated at <strong>${inr(sal,0)}/mo</strong> (~${inr(Math.round(hrRate),0)}/hr) &amp; 36% Sample BNPL / 31% personal_loan rates</div>
       </div>
       <strong class="tab" style="font-size:14px;color:var(--primary)">${inr(price,0)}</strong>
     </div>
@@ -8306,7 +8297,7 @@ function buyVsInvestHTML() {
         <div class="fin-s">+${inr(sip5yr - price,0)} potential growth</div>
       </div>
       <div class="fin-tile">
-        <div class="fin-k">If Put on bnpl_a (36% APR)</div>
+        <div class="fin-k">If Put on Sample BNPL (36% APR)</div>
         <div class="fin-v tab" style="color:var(--error)">${inr(lazy1yrSave,0)}/yr</div>
         <div class="fin-s">personal_loan (31%): ${inr(whiz1yrSave,0)}/yr saved</div>
       </div>
@@ -8362,7 +8353,7 @@ function settingsVaultHTML() {
     <div class="sh">
       <div class="sh-l">
         <h2>Settings Backup &amp; Restore Vault</h2>
-        <div class="sh-sub">Save or restore all custom Goals, Asset Portfolio, NOC &amp; Protection Vaults, Cash Wallet, MC Studios entries &amp; Auto-Tag rules across devices</div>
+        <div class="sh-sub">Save or restore all custom Goals, Asset Portfolio, NOC &amp; Protection Vaults, Cash Wallet, custom entries &amp; Auto-Tag rules across devices</div>
       </div>
     </div>
     <div class="fin-pill-row" style="margin-top:6px">
@@ -8394,10 +8385,9 @@ var FIN18 = window.FIN18 = Object.assign({
   splitBill: 2400,
   splitPeople: 4,
   nocDocs: [
-    { id: 'n1', name: 'Loan C Closed Loan NOC (Jul 2022)', note: 'Closed cleanly', url: '' },
-    { id: 'n2', name: 'Loan A NOC (Due Jan ’27)', note: 'Request NOC after 05 Jan EMI', url: '' },
-    { id: 'n3', name: 'Bajaj + HDB NOCs (Due May ’27)', note: 'Collect both NOCs in May 2027', url: '' },
-    { id: 'n4', name: 'Camera Gear & Electronics Warranties', note: 'MC Studios gear bills', url: '' }
+    { id: 'n1', name: 'Sample Closed Loan NOC', note: 'Closed cleanly (Demo)', url: '' },
+    { id: 'n2', name: 'Insurance Policy & Nominee Doc', note: 'Keep PDF link handy', url: '' },
+    { id: 'n3', name: 'Electronics & Appliance Warranties', note: 'Invoices & warranty cards', url: '' }
   ]
 }, lsGet(LS_FIN_V18, {}) || {});
 
@@ -8697,13 +8687,13 @@ function milestonePlannerHTML() {
     <div style="margin-top:12px;padding:11px 13px;border-radius:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25)">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
         <strong style="font-size:12px;color:#b45309">Key 2027 Debt &amp; Gold Loan Milestones</strong>
-        <span class="tab" style="font-size:11px;font-weight:700;color:#b45309">Apr ’27 Gold Due: ₹1,75,000</span>
+        <span class="tab" style="font-size:11px;font-weight:700;color:#b45309">Apr ’27 Gold Due: ₹50,000</span>
       </div>
       <div class="fin-list" style="gap:5px">
-        <div class="fin-row" style="padding:6px 8px"><div><strong>05 Jan 2027 — LoanA Final EMI</strong><div style="font-size:10.5px;color:var(--muted-foreground)">Frees up ₹5,388/mo cash flow</div></div><span class="badge ok">+₹5.4k/mo</span></div>
-        <div class="fin-row" style="padding:6px 8px"><div><strong>16 Apr 2027 — Indian Bank Gold Loan •••• 1108</strong><div style="font-size:10.5px;color:var(--muted-foreground)">Bullet maturity / renewal @ 9.00%</div></div><span class="tab" style="font-weight:700;color:#b45309">₹1,00,000</span></div>
-        <div class="fin-row" style="padding:6px 8px"><div><strong>17 Apr 2027 — SBI Gold Loan •••• 1107</strong><div style="font-size:10.5px;color:var(--muted-foreground)">Bullet maturity / renewal @ 8.70% (Collateral ₹2,31,380)</div></div><span class="tab" style="font-weight:700;color:#b45309">₹75,000</span></div>
-        <div class="fin-row" style="padding:6px 8px"><div><strong>May 2027 — Bajaj + HDB Final EMIs</strong><div style="font-size:10.5px;color:var(--muted-foreground)">Frees up ₹8,250/mo cash flow</div></div><span class="badge ok">+₹8.3k/mo</span></div>
+        
+        
+        
+        <div class="fin-row" style="padding:6px 8px"><div><strong>Jul 2027 — Sample Personal Loan Final EMI</strong><div style="font-size:10.5px;color:var(--muted-foreground)">Frees up ₹12,500/mo cash flow</div></div><span class="badge ok">+₹12.5k/mo</span></div>
       </div>
     </div>
   </section>`;
@@ -9166,16 +9156,13 @@ function renderHome() {
         </div>
 
         <section class="card card-lift stagger" style="--i:2">
-          <div class="sh"><div class="sh-l"><h2>Recurring Bills, Subscriptions, SIPs &amp; EMIs</h2><div class="sh-sub">Apple Services &amp; Simpl BNPL rescued from generic buckets</div></div></div>
+          <div class="sh"><div class="sh-l"><h2>Recurring Bills, Subscriptions, SIPs &amp; EMIs</h2><div class="sh-sub">Sample recurring commitments — auto-detected from your ledger</div></div></div>
           ${(() => {
             const recs = [
-              ['7 Active Loan EMIs (combined)', '~₹29,276/mo', '2nd – 7th each month', 'Verified', ''],
-              ['mutual_fund SIPs (JM + Kotak Mid Cap)', '₹4,000/mo', '1st – 2nd each month', 'Verified', ''],
-              ['Simpl BNPL (2025 history)', '₹47,072 total', '3rd & 18th bi-monthly (22 txns)', 'Verified', ''],
-              ['bnpl_a Recurring Gap (check app)', '~₹3,324/mo', 'Monthly (3rd due)', 'Unverified', 'warn'],
-              ['Apple Services (21 txns)', '₹8,536 total', 'Recurring digital billing', 'Verified', ''],
-              ['YouTube Premium Family (Google Play)', '₹299/mo', '29th each month', 'Verified', ''],
-              ['Jio Postpaid (XX0450) & Airtel', '~₹750–₹800/mo', 'Monthly (Dec Jio cleared)', 'Unverified', ''],
+              ['Sample Personal Loan EMI', '₹12,500/mo', '5th each month', 'Verified', ''],
+              ['Index Fund SIP (Sample)', '₹15,000/mo', '5th each month', 'Verified', ''],
+              ['Fiber Broadband & Mobile', '₹999/mo', '8th each month', 'Verified', ''],
+              ['Streaming & Cloud Storage', '₹499/mo', 'Monthly auto-pay', 'Verified', ''],
             ];
             return `<div class="desk-only tw"><table>
               <thead><tr><th>Commitment</th><th class="num">Amount</th><th>Schedule</th><th>Status</th></tr></thead>
@@ -9218,7 +9205,7 @@ function renderHome() {
           <div class="vc vc-bank stagger" style="--i:0"><div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>ICICI Bank</span><span class="hero-badge"><span class="live-dot"></span>Verified</span></div><div class="vc-chip"></div><div style="opacity:.82;font-family:monospace;font-size:12px;letter-spacing:0.08em">•••• 1234</div></div><div><div style="font-size:23px;font-weight:800;letter-spacing:-0.03em" class="tab" data-count="${R.bank.closing}" data-dec="2">${inr(R.bank.closing,2)}</div><div style="font-size:11.5px;opacity:.82">23 Dec 2026 · ₹0.00 gap</div></div></div>
           <div class="vc vc-c1 stagger" style="--i:1"><div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>ICICI Coral</span><span style="opacity:.78;font-size:10.5px">Unverified</span></div><div class="vc-chip"></div><div style="opacity:.82;font-family:monospace;font-size:12px;letter-spacing:0.08em">•••• 5678</div></div><div><div style="font-size:23px;font-weight:800;letter-spacing:-0.03em" class="tab" data-count="9722.30" data-dec="2">₹9,722.30</div><div style="font-size:11.5px;opacity:.82">Due 3 Jan (₹15k paid 17 Dec)</div></div></div>
           <div class="vc vc-c2 stagger" style="--i:2"><div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>ICICI MMT + Linked</span><span style="opacity:.78;font-size:10.5px">Unverified</span></div><div class="vc-chip"></div><div style="opacity:.82;font-family:monospace;font-size:12px;letter-spacing:0.08em">•••• 5679 / 5670</div></div><div><div style="font-size:23px;font-weight:800;letter-spacing:-0.03em" class="tab" data-count="8482.89" data-dec="2">₹8,482.89</div><div style="font-size:11.5px;opacity:.82">Last bill (paid 30 Nov)</div></div></div>
-          <div class="vc vc-lp stagger" style="--i:3"><div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>bnpl_a BNPL</span><span style="opacity:.78;font-size:10.5px">Unverified</span></div><div class="vc-chip"></div><div style="opacity:.82;font-size:12px">Pay Later Account</div></div><div><div style="font-size:23px;font-weight:800;letter-spacing:-0.03em" class="tab" data-count="6955.47" data-dec="2">₹6,955.47</div><div style="font-size:11.5px;opacity:.82">Nov stmt · ₹3,765 paid Dec 3</div></div></div>
+          <div class="vc vc-lp stagger" style="--i:3"><div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>Sample BNPL Account</span><span style="opacity:.78;font-size:10.5px">Unverified</span></div><div class="vc-chip"></div><div style="opacity:.82;font-size:12px">Pay Later Account</div></div><div><div style="font-size:23px;font-weight:800;letter-spacing:-0.03em" class="tab" data-count="6955.47" data-dec="2">₹6,955.47</div><div style="font-size:11.5px;opacity:.82">Nov stmt · ₹3,765 paid Dec 3</div></div></div>
         </div>
         ${netWorthCardHTML()}
         ${cashflowForecastHTML()}
@@ -9870,12 +9857,12 @@ function renderHome() {
       let actInv = 0, actEmi = 0, actNeeds = 0, actWants = 0;
       moTxns.forEach(t => {
         if (t.ty === 'Investment or savings' || t.cat === 'Investments' || t.cat === 'PF / Retirement' || t.cat === 'Gold & Jewelry') {
-          actInv += t.amt;
+          actInv += (Number(t.a) || 0);
         } else if (t.ty === 'Loan EMI' || t.cat === 'Loan & EMI') {
-          actEmi += t.amt;
+          actEmi += (Number(t.a) || 0);
         } else if (t.ty === 'Expense') {
-          if (NEEDS_CATS.has(t.cat)) actNeeds += t.amt;
-          else actWants += t.amt;
+          if (NEEDS_CATS.has(t.cat)) actNeeds += (Number(t.a) || 0);
+          else actWants += (Number(t.a) || 0);
         }
       });
 
@@ -9905,7 +9892,7 @@ function renderHome() {
           verb: 'paid',
           leftLbl: actEmi >= tEmi ? 'All EMIs paid' : `${inr(tEmi - actEmi, 0)} left this mo`,
           isGoodOver: false,
-          hint: 'Live bank EMIs (excl. bnpl_b)'
+          hint: 'Live active loan EMIs'
         },
         {
           lbl: 'Needs & Essentials (Can Spend)',
