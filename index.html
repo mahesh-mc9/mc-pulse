@@ -101,8 +101,6 @@
     .topbar-bg {
       background: var(--glass-bg, rgba(255,255,255,0.82));
       background: color-mix(in srgb, var(--card) 82%, transparent);
-      backdrop-filter: blur(18px) saturate(1.45);
-      -webkit-backdrop-filter: blur(18px) saturate(1.45);
       border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 40;
       transition: background 0.25s ease, border-color 0.25s ease;
@@ -191,8 +189,6 @@
       display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
       background: var(--glass-bg, rgba(255,255,255,0.88));
       background: color-mix(in srgb, var(--card) 88%, transparent);
-      backdrop-filter: blur(20px) saturate(1.5);
-      -webkit-backdrop-filter: blur(20px) saturate(1.5);
       border-top: 1px solid var(--border);
       padding: 6px 8px calc(7px + env(safe-area-inset-bottom));
       box-shadow: 0 -8px 28px -12px rgba(15, 23, 42, 0.16);
@@ -578,13 +574,13 @@
       background: radial-gradient(circle at 30% 25%, rgba(45,212,191,0.28), transparent 45%),
                   radial-gradient(circle at 82% 85%, rgba(56,189,248,0.18), transparent 40%);
       pointer-events: none;
-      animation: vaultGlow 8s ease-in-out infinite alternate;
+      animation: none;
     }
     .hero-vault::after {
       content: ""; position: absolute; top: 0; bottom: 0; width: 55%;
       background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.11) 50%, transparent 80%);
       transform: translateX(-140%); pointer-events: none;
-      animation: sheenSweep 6.8s ease-in-out infinite;
+      animation: none;
     }
     @keyframes vaultGlow {
       0% { transform: translate(0, 0) scale(1); }
@@ -599,8 +595,7 @@
       display: inline-flex; align-items: center; gap: 5px;
       padding: 2.5px 8.5px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
       background: rgba(255,255,255,0.15); color: #d1fae5;
-      backdrop-filter: blur(6px);
-    }
+      }
     .live-dot {
       width: 6px; height: 6px; border-radius: 99px; background: #34d399;
       box-shadow: 0 0 0 0 rgba(52,211,153,0.7);
@@ -924,9 +919,7 @@
     /* ---- Spring Modal ---- */
     .modal-bg {
       position: fixed; inset: 0; z-index: 100;
-      background: rgba(8, 15, 20, 0.56); backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: flex; align-items: center; justify-content: center; padding: 14px;
+      background: rgba(8, 15, 20, 0.56); display: flex; align-items: center; justify-content: center; padding: 14px;
       opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
     }
     .modal-bg.open { opacity: 1; pointer-events: auto; }
@@ -1596,9 +1589,7 @@
     /* ---- MC Pulse Visual Polish (Flagship Fintech Look) ---- */
     .topbar {
       background: color-mix(in srgb, var(--card) 84%, transparent) !important;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
+      }
     .kpi-in {
       background: linear-gradient(155deg, color-mix(in srgb, var(--success, #16a34a) 8%, var(--card)) 0%, var(--card) 62%) !important;
       border-color: color-mix(in srgb, var(--success, #16a34a) 22%, var(--border)) !important;
@@ -1650,8 +1641,6 @@
         border-radius: 18px !important;
         border: 1px solid color-mix(in srgb, var(--border) 90%, transparent) !important;
         background: color-mix(in srgb, var(--card) 92%, transparent) !important;
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
         box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
         padding: 4px 4px !important;
       }
@@ -1675,14 +1664,14 @@
         radial-gradient(900px 420px at 12% -6%, rgba(13, 148, 136, 0.14), transparent 62%),
         radial-gradient(760px 380px at 92% 4%, rgba(2, 132, 199, 0.10), transparent 58%),
         linear-gradient(180deg, #ecf3f2 0%, #f4f7f6 38%, #eef3f2 100%) !important;
-      background-attachment: fixed;
+      background-attachment: scroll;
     }
     html.dark body {
       background:
         radial-gradient(900px 440px at 14% -8%, rgba(16, 185, 129, 0.16), transparent 60%),
         radial-gradient(700px 360px at 88% 2%, rgba(14, 165, 233, 0.12), transparent 56%),
         #070d0f !important;
-      background-attachment: fixed;
+      background-attachment: scroll;
     }
 
     /* Elevated Crisp Cards */
@@ -1960,8 +1949,6 @@
         border-radius: 20px !important;
         background: rgba(9, 24, 27, 0.94) !important;
         border: 1px solid rgba(52, 211, 153, 0.24) !important;
-        backdrop-filter: blur(18px) !important;
-        -webkit-backdrop-filter: blur(18px) !important;
         box-shadow: 0 14px 34px rgba(4, 15, 18, 0.36) !important;
         padding: 4px 4px !important;
       }
@@ -2005,7 +1992,7 @@
 
     .wrap-bg {
       position: fixed; inset: 0; z-index: 999; display: none; align-items: center; justify-content: center;
-      background: rgba(5, 14, 16, 0.72); backdrop-filter: blur(8px); padding: 14px;
+      background: rgba(5, 14, 16, 0.72); padding: 14px;
     }
     .wrap-bg.on { display: flex; }
     .wrap-card {
@@ -2165,8 +2152,8 @@
       position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
     }
     .am-orb {
-      position: absolute; border-radius: 50%; filter: blur(68px); opacity: 0.72;
-      animation: orbDrift 14s ease-in-out infinite alternate;
+      position: absolute; border-radius: 50%; filter: none; opacity: 0.72;
+      animation: none;
     }
     .am-1 {
       width: 340px; height: 340px; top: -80px; right: -70px;
@@ -2193,7 +2180,7 @@
     html[data-accent="gold"] .am-1 {
       background: radial-gradient(circle, rgba(245, 158, 11, 0.46), rgba(249, 115, 22, 0.22) 60%, transparent 80%);
     }
-    html.dark .am-orb { opacity: 0.48; filter: blur(80px); }
+    html.dark .am-orb { opacity: 0.48; filter: none; }
 
     @keyframes orbDrift {
       0%   { transform: translate3d(0, 0, 0) scale(1); }
@@ -2222,8 +2209,6 @@
     /* Unified Liquid Glass Surfaces across EVERY Card, Sheet, Modal & Panel */
     .card, .pulse-hero.ph-liquid, .inst-bar, .alloc-card, .split-chip, .wrap-card {
       background: var(--lg-surface) !important;
-      backdrop-filter: blur(28px) saturate(210%) !important;
-      -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
       border: 1px solid var(--lg-border) !important;
       box-shadow: var(--lg-shadow) !important;
       border-radius: 24px !important;
@@ -2233,8 +2218,6 @@
     /* Topbar: Refractive Frosted Glass */
     .topbar-bg {
       background: rgba(232, 240, 249, 0.58) !important;
-      backdrop-filter: blur(28px) saturate(220%) !important;
-      -webkit-backdrop-filter: blur(28px) saturate(220%) !important;
       border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
     }
     html.dark .topbar-bg {
@@ -2289,8 +2272,6 @@
     }
     .pills {
       background: var(--lg-surface) !important;
-      backdrop-filter: blur(22px) saturate(190%) !important;
-      -webkit-backdrop-filter: blur(22px) saturate(190%) !important;
       border: 1px solid var(--lg-border) !important;
       box-shadow: inset 0 1.5px 4px rgba(15, 23, 42, 0.06) !important;
       border-radius: 15px !important;
@@ -2408,7 +2389,7 @@
     .lq-seg::after {
       content: ""; position: absolute; inset: 0;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.68), transparent);
-      animation: liquidShimmer 2.8s ease-in-out infinite;
+      animation: none;
     }
     .lq-emerald { background: linear-gradient(90deg, #10b981, #06b6d4); }
     .lq-amber   { background: linear-gradient(90deg, #fbbf24, #f97316); }
@@ -2484,7 +2465,7 @@
     .kpi-lq-fill::after {
       content: ""; position: absolute; inset: 0;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.72), transparent);
-      animation: liquidShimmer 3.2s ease-in-out infinite;
+      animation: none;
     }
     .lqf-green { background: linear-gradient(90deg, #34d399, #059669); box-shadow: 0 0 12px rgba(16, 185, 129, 0.45); }
     .lqf-amber { background: linear-gradient(90deg, #fbbf24, #f97316); box-shadow: 0 0 12px rgba(245, 158, 11, 0.45); }
@@ -2609,8 +2590,6 @@
         bottom: max(10px, env(safe-area-inset-bottom)) !important;
         border-radius: 28px !important;
         background: rgba(255, 255, 255, 0.62) !important;
-        backdrop-filter: blur(32px) saturate(230%) !important;
-        -webkit-backdrop-filter: blur(32px) saturate(230%) !important;
         border: 1px solid rgba(255, 255, 255, 0.88) !important;
         box-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.65) !important;
         padding: 4px 5px !important;
@@ -2837,8 +2816,6 @@
         bottom: max(10px, env(safe-area-inset-bottom)) !important;
         border-radius: 30px !important;
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(236, 244, 252, 0.62) 100%) !important;
-        backdrop-filter: blur(32px) saturate(240%) !important;
-        -webkit-backdrop-filter: blur(32px) saturate(240%) !important;
         border: 1px solid rgba(255, 255, 255, 0.92) !important;
         box-shadow: 0 22px 48px -10px rgba(15, 23, 42, 0.30), 0 6px 14px -4px rgba(15, 23, 42, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.98) !important;
         padding: 5px 6px !important;
@@ -2958,8 +2935,6 @@
     .qcap-card, .m-card, .pl-kpi-row > div, .pl-goal-out, .pl-input-row,
     .wrap-stat, .wrap-row, .bgt-form-row, .loan-form-item, .txm-row, .tx-expand {
       background: var(--lg-inset) !important;
-      backdrop-filter: blur(18px) saturate(180%) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
       border: 1px solid var(--lg-border) !important;
       box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.85) !important;
       border-radius: 18px !important;
@@ -3027,8 +3002,6 @@
     /* Desktop & Mobile Tables (Ledger, Accounts) in 3D Liquid Glass + Dark Mode Parity */
     .tx-filters, .sync-bar {
       background: var(--lg-surface) !important;
-      backdrop-filter: blur(22px) saturate(190%) !important;
-      -webkit-backdrop-filter: blur(22px) saturate(190%) !important;
       border: 1px solid var(--lg-border) !important;
       border-radius: 20px !important;
       box-shadow: var(--lg-shadow-sm) !important;
@@ -3050,13 +3023,9 @@
     /* Deep Frosted 3D Liquid Glass Modals (Add Entry, Budget, Loans, Money Wrap) */
     .modal-bg, .wrap-bg {
       background: rgba(4, 8, 16, 0.62) !important;
-      backdrop-filter: blur(14px) !important;
-      -webkit-backdrop-filter: blur(14px) !important;
-    }
+      }
     .modal, .wrap-card {
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(238, 245, 252, 0.84) 100%) !important;
-      backdrop-filter: blur(36px) saturate(220%) !important;
-      -webkit-backdrop-filter: blur(36px) saturate(220%) !important;
       border: 1px solid rgba(255, 255, 255, 0.92) !important;
       box-shadow: 0 30px 70px -14px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(255, 255, 255, 0.98) !important;
       border-radius: 28px !important;
@@ -3238,8 +3207,6 @@
     /* === Solid Crisp Floating Bottom Dock (Eliminates Faded Bottom Edge) === */
     html:not(.dark) .mob-bottom-nav {
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 246, 252, 0.96) 100%) !important;
-      backdrop-filter: blur(22px) saturate(1.5) !important;
-      -webkit-backdrop-filter: blur(22px) saturate(1.5) !important;
       border: 1px solid rgba(15, 23, 42, 0.11) !important;
       box-shadow:
         0 20px 44px -10px rgba(15, 23, 42, 0.24),
@@ -3248,8 +3215,6 @@
     }
     html.dark .mob-bottom-nav {
       background: linear-gradient(155deg, rgba(20, 29, 46, 0.97) 0%, rgba(11, 17, 29, 0.98) 100%) !important;
-      backdrop-filter: blur(22px) saturate(1.5) !important;
-      -webkit-backdrop-filter: blur(22px) saturate(1.5) !important;
       border: 1px solid rgba(255, 255, 255, 0.15) !important;
       box-shadow:
         0 24px 48px -8px rgba(0, 0, 0, 0.90),
@@ -3905,8 +3870,6 @@ body {
   z-index: 65 !important;
   padding-top: calc(env(safe-area-inset-top, 0px) + 18px) !important;
   background: rgba(246, 250, 255, 0.94) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
   border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
   box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.07) !important;
 }
@@ -3926,22 +3889,16 @@ html.dark .topbar-bg {
     padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)) !important;
   }
   .card, .pulse-hero.ph-liquid, .inst-bar, .kpi {
-    backdrop-filter: blur(10px) saturate(145%) !important;
-    -webkit-backdrop-filter: blur(10px) saturate(145%) !important;
-  }
+    }
   /* Remove redundant nested GPU blurs inside cards (major source of iPhone scroll lag) */
   .ph-mini, .pill, .pills, .p2p-btn, .qchip, .hmap-cell, .bgt-row, .emi-item, .tx-row, .icon-btn, .nav-btn, .dt-btn {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
+    }
   .mob-bottom-inner {
-    backdrop-filter: blur(16px) saturate(170%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(170%) !important;
-  }
+    }
   /* Keep ambient mesh lightweight on mobile */
   .ambient-mesh .am-orb {
     animation: none !important;
-    filter: blur(48px) !important;
+    filter: none;
   }
 }
 
@@ -4362,6 +4319,61 @@ html.dark .cap-alert-strip {
   }
 }
 </style>
+
+
+<style id="mc-pulse-zero-lag">
+/* === MC PULSE ZERO-LAG DESKTOP & MOBILE ENGINE === */
+/* Zero backdrop-filter GPU readbacks, zero ambient blur orbs, zero scroll pop-in jerk */
+.am-orb {
+  display: none !important;
+}
+.mc-unfold-pending, .mc-unfold-open {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+html:not(.dark) .topbar-bg,
+html:not(.dark) .topbar {
+  background: rgba(246, 250, 254, 0.96) !important;
+}
+html.dark .topbar-bg,
+html.dark .topbar {
+  background: rgba(11, 18, 28, 0.96) !important;
+}
+html:not(.dark) .card,
+html:not(.dark) .kpi,
+html:not(.dark) .inst-bar,
+html:not(.dark) .alloc-card,
+html:not(.dark) .tx-filters,
+html:not(.dark) .sync-bar,
+html:not(.dark) .modal,
+html:not(.dark) .wrap-card {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+html.dark .card,
+html.dark .kpi,
+html.dark .inst-bar,
+html.dark .alloc-card,
+html.dark .tx-filters,
+html.dark .sync-bar,
+html.dark .modal,
+html.dark .wrap-card {
+  background-color: rgba(17, 27, 38, 0.95) !important;
+}
+html:not(.dark) .mob-bottom-nav,
+html:not(.dark) .mob-bottom-inner {
+  background: rgba(255, 255, 255, 0.96) !important;
+}
+html.dark .mob-bottom-nav,
+html.dark .mob-bottom-inner {
+  background: rgba(15, 24, 36, 0.96) !important;
+}
+/* Avoid expensive box-shadow repaint animations on hover; use GPU-only transform */
+.card, .kpi, .m-card, .txm-row, .emi-item, .gl-card, .wl-row {
+  contain: layout style;
+}
+</style>
+
 </head>
 <body>
   <div id="ambient-mesh" class="ambient-mesh" aria-hidden="true">
@@ -4784,20 +4796,7 @@ html.dark .cap-alert-strip {
       });
 
       // Metallic card sheen & subtle 3D tilt (desktop pointer only)
-      root.querySelectorAll('.vc').forEach(card => {
-        card.addEventListener('pointermove', e => {
-          if (REDUCED || e.pointerType !== 'mouse') return;
-          const b = card.getBoundingClientRect();
-          const px = (e.clientX - b.left) / b.width;
-          const py = (e.clientY - b.top) / b.height;
-          card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
-          card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-          const ry = (px - 0.5) * 9;
-          const rx = (0.5 - py) * 7;
-          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
-        });
-        card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-      });
+      /* .vc mousemove 3D tilt disabled for zero layout-thrash on desktop */
     }
 
     const tip = document.getElementById('tip');
@@ -10463,83 +10462,6 @@ function renderHome() {
   <div id="wrap-modal-bg" class="wrap-bg" onclick="if(event.target===this) closeMonthWrap()">
     <div id="wrap-card-root" class="wrap-card"></div>
   </div>
-<script id="mc-motion-v12-js">
-// === MC PULSE v12: ZERO-LAG ONE-SHOT CARD UNFOLD (NO SCROLL/TOUCHMOVE LOOPS) ===
-(function() {
-  if (window.__mcMotionV12Init) return;
-  window.__mcMotionV12Init = true;
-
-  const prefersReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const CARD_SEL = '.card, .inst-bar, .due-strip, .hmap-card, .bgt-wrap, .emi-card, .plan-card, .tx-card';
-  let io = null;
-
-  function setupUnfold() {
-    if (prefersReduced()) return;
-    const app = document.getElementById('app');
-    if (!app) return;
-    if (io) { io.disconnect(); io = null; }
-
-    // Never hide Hero (.pulse-hero) or KPI grid (.g4) so top of homepage is ALWAYS 100% visible immediately
-    const vh = window.innerHeight || 820;
-    const targets = [];
-
-    app.querySelectorAll(CARD_SEL).forEach((el) => {
-      if (el.closest('.pulse-hero') || el.closest('.g4')) return;
-      if (el.parentElement && el.parentElement.closest(CARD_SEL)) return;
-      const rect = el.getBoundingClientRect();
-      // Only animate cards that start below the initial visible fold
-      if (rect.top > vh * 0.92) {
-        el.classList.add('mc-unfold-pending');
-        targets.push(el);
-      }
-    });
-
-    if (!targets.length || !('IntersectionObserver' in window)) {
-      targets.forEach((el) => el.classList.remove('mc-unfold-pending'));
-      return;
-    }
-
-    io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const el = entry.target;
-          el.classList.remove('mc-unfold-pending');
-          el.classList.add('mc-unfold-open');
-          io.unobserve(el);
-          setTimeout(() => el.classList.remove('mc-unfold-open'), 450);
-        }
-      });
-    }, { rootMargin: '0px 0px -24px 0px', threshold: 0.04 });
-
-    targets.forEach((el) => io.observe(el));
-
-    // Safety fallback: ensure nothing ever stays hidden in non-standard iframe viewports
-    setTimeout(() => {
-      targets.forEach((el) => {
-        if (el.classList.contains('mc-unfold-pending')) {
-          el.classList.remove('mc-unfold-pending');
-          el.classList.add('mc-unfold-open');
-        }
-      });
-    }, 1800);
-  }
-
-  function boot() {
-    const app = document.getElementById('app');
-    if (!app) return;
-    setupUnfold();
-    const mo = new MutationObserver(() => {
-      requestAnimationFrame(setupUnfold);
-    });
-    mo.observe(app, { childList: true });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-})();
-</script>
+<script>/* Card scroll-unfold observer disabled for instant 120fps desktop & mobile scrolling */</script>
 </body>
 </html>
