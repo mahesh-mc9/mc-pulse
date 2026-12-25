@@ -5450,84 +5450,225 @@ html.dark .mob-bottom-inner {
       }
       return null;
     }
-    function importBankCSV(input) {
+    function loadExternalScriptOnce(src, globalCheck) {
+      if (globalCheck()) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => globalCheck() ? resolve() : reject(new Error('Library loaded but unavailable'));
+        s.onerror = () => reject(new Error('Could not load parser library (check internet connection)'));
+        document.head.appendChild(s);
+      });
+    }
+
+    function classifyImportedDesc(desc, dc) {
+      const low = String(desc || '').toLowerCase();
+      let ty = dc === 'Credit' ? 'Income' : 'Expense';
+      let cat = dc === 'Credit' ? 'Other Income' : 'Local Merchants (UPI)';
+      if (dc === 'Debit') {
+        if (/emi|nach|loan|bajaj|hdb|moneyview|aditya birla|dsp fin/i.test(low)) { ty = 'Loan EMI'; cat = 'Loan & EMI'; }
+        else if (/sip|mutual|groww|zerodha|kuvera|nifty|index/i.test(low)) { ty = 'Investment or savings'; cat = 'Investments'; }
+        else if (/swiggy|zomato|mcd|kfc|cafe|biryani|restaurant|starbucks/i.test(low)) cat = 'Restaurants & Delivery';
+        else if (/blinkit|zepto|instamart|dmart|grocery|supermarket|bigbasket/i.test(low)) cat = 'Groceries';
+        else if (/iocl|bpcl|hpcl|petrol|fuel|uber|ola|rapido|metro|irctc/i.test(low)) cat = 'Transport & Fuel';
+        else if (/airtel|jio|electricity|broadband|wifi|bill|bescom|tsspdcl/i.test(low)) cat = 'Mobile & Internet';
+        else if (/amazon|flipkart|myntra|ajio|meesho/i.test(low)) cat = 'Shopping & Clothing';
+      } else if (/salary|payroll|neft.*sal|employer/i.test(low)) {
+        cat = 'Salary';
+      }
+      return { ty, cat };
+    }
+
+    function ingestTabularRows(rows, methodLabel) {
+      const hdrIdx = rows.findIndex(cols => {
+        const joined = cols.map(c => String(c || '')).join(' ');
+        return /date/i.test(joined) && /(withdrawal|debit|amount|remark|description|particular|narration)/i.test(joined);
+      });
+      if (hdrIdx < 0) return { ok: false, msg: 'Could not detect Date & Amount columns in file' };
+
+      const hdrs = rows[hdrIdx].map(h => String(h || '').trim().toLowerCase());
+      const iDate = hdrs.findIndex(h => /transaction date|txn date|value date|date/.test(h));
+      const iDesc = hdrs.findIndex(h => /remark|description|particular|narration|merchant/.test(h));
+      const iDeb = hdrs.findIndex(h => /withdrawal|debit|dr\b/.test(h));
+      const iCred = hdrs.findIndex(h => /deposit|credit|cr\b/.test(h));
+      const iAmt = hdrs.findIndex(h => /^amount|txn amount/.test(h));
+      const iType = hdrs.findIndex(h => /cr\/dr|type|d\/c/.test(h));
+
+      const seen = new Set(TXNS.map(t => `${t.d}|${Math.round(t.a)}|${t.dc}`));
+      let added = 0, skipped = 0;
+      const cleanNum = v => parseFloat(String(v || '').replace(/[^0-9.\-]/g, '')) || 0;
+
+      for (let r = hdrIdx + 1; r < rows.length; r++) {
+        const cols = rows[r];
+        if (!cols || cols.length < 3) continue;
+        const dt = parseFlexDate(String(cols[iDate] || ''));
+        if (!dt) continue;
+        const desc = (iDesc >= 0 ? String(cols[iDesc] || '').trim() : '') || `${methodLabel} Entry`;
+        let amt = 0, dc = 'Debit';
+        if (iDeb >= 0 || iCred >= 0) {
+          const dVal = iDeb >= 0 ? Math.abs(cleanNum(cols[iDeb])) : 0;
+          const cVal = iCred >= 0 ? Math.abs(cleanNum(cols[iCred])) : 0;
+          if (cVal > 0 && dVal === 0) { amt = cVal; dc = 'Credit'; }
+          else if (dVal > 0) { amt = dVal; dc = 'Debit'; }
+          else if (cVal > 0) { amt = cVal; dc = 'Credit'; }
+        } else if (iAmt >= 0) {
+          const rawStr = String(cols[iAmt] || '');
+          const v = cleanNum(rawStr);
+          const typeStr = iType >= 0 ? String(cols[iType] || '').toLowerCase() : rawStr.toLowerCase();
+          if (/\bcr\b|credit/i.test(typeStr)) { amt = Math.abs(v); dc = 'Credit'; }
+          else if (/\bdr\b|debit/i.test(typeStr) || v < 0) { amt = Math.abs(v); dc = 'Debit'; }
+          else if (v > 0) { amt = v; dc = 'Debit'; }
+        }
+        if (amt <= 0) continue;
+
+        const dupKey = `${dt}|${Math.round(amt)}|${dc}`;
+        if (seen.has(dupKey)) { skipped++; continue; }
+        seen.add(dupKey);
+
+        const { ty, cat } = classifyImportedDesc(desc, dc);
+        const mer = desc.split('/')[1]?.trim() || desc.slice(0, 28).trim();
+        manualTxns.unshift({
+          id: 'IMP-' + Date.now().toString(36).toUpperCase() + r,
+          d: dt, a: Math.round(amt * 100) / 100, dc, ty, cat, sub: cat,
+          mer, desc: desc.slice(0, 140), acc: 'Primary Bank ****1234',
+          met: methodLabel, ref: '', st: 'Verified'
+        });
+        added++;
+      }
+      if (added > 0) { lsSet(LS_MANUAL, manualTxns); rebuildTxns(); render(); }
+      return { ok: true, added, skipped };
+    }
+
+    async function importBankPDF(file) {
+      toast('Loading local PDF reader (100% in browser)…');
+      await loadExternalScriptOnce(
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+        () => typeof window.pdfjsLib !== 'undefined'
+      );
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      const buf = new Uint8Array(await file.arrayBuffer());
+      let pdf = null;
+      let pwd = '';
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          pdf = await window.pdfjsLib.getDocument({ data: buf.slice(), password: pwd || undefined }).promise;
+          break;
+        } catch (err) {
+          if (err && (err.name === 'PasswordException' || /password/i.test(err.message || ''))) {
+            pwd = window.prompt(
+              attempt === 0
+                ? 'This PDF is password-protected.\nEnter your PDF password (unlocked 100% locally in your browser — never saved or sent anywhere):'
+                : 'Incorrect password. Try again (or click Cancel):'
+            );
+            if (!pwd) { toast('PDF import cancelled'); return; }
+          } else {
+            throw err;
+          }
+        }
+      }
+      pwd = ''; // Clear password from memory immediately
+      if (!pdf) { toast('Could not unlock PDF'); return; }
+
+      const allLines = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const byY = [];
+        for (const item of content.items) {
+          const txt = String(item.str || '').trim();
+          if (!txt) continue;
+          const x = item.transform[4], y = item.transform[5];
+          let row = byY.find(r => Math.abs(r.y - y) < 3.5);
+          if (!row) { row = { y, items: [] }; byY.push(row); }
+          row.items.push({ x, txt });
+        }
+        byY.sort((a, b) => b.y - a.y);
+        for (const r of byY) {
+          r.items.sort((a, b) => a.x - b.x);
+          allLines.push(r.items.map(i => i.txt).join(' '));
+        }
+      }
+
+      const seen = new Set(TXNS.map(t => `${t.d}|${Math.round(t.a)}|${t.dc}`));
+      let added = 0, skipped = 0;
+      const dateRe = /\b(\d{4}-\d{2}-\d{2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{1,2}[\s\-][A-Za-z]{3}[\s\-]\d{2,4})\b/;
+      const amtRe = /(?:₹|Rs\.?\s*)?(\d{1,3}(?:,\d{2,3})*\.\d{2})\b/g;
+
+      allLines.forEach((line, idx) => {
+        const dm = line.match(dateRe);
+        if (!dm) return;
+        const dt = parseFlexDate(dm[1]);
+        if (!dt) return;
+        const nums = [...line.matchAll(amtRe)].map(m => parseFloat(m[1].replace(/,/g, ''))).filter(n => n > 0 && n < 1e8);
+        if (!nums.length) return;
+        // If multiple amounts on the line (e.g. txn amount + running balance), take the first amount
+        const amt = nums.length >= 2 ? nums[0] : nums[0];
+        if (!amt || amt <= 0) return;
+        const isCredit = /\b(cr|credit|deposit|salary|refund|cashback|interest)\b/i.test(line) && !/\b(dr|debit|withdrawal)\b/i.test(line);
+        const dc = isCredit ? 'Credit' : 'Debit';
+        const dupKey = `${dt}|${Math.round(amt)}|${dc}`;
+        if (seen.has(dupKey)) { skipped++; return; }
+        seen.add(dupKey);
+
+        const desc = line.replace(dateRe, '').replace(amtRe, '').replace(/\s+/g, ' ').trim() || 'PDF Statement Entry';
+        const { ty, cat } = classifyImportedDesc(desc, dc);
+        const mer = desc.split('/')[1]?.trim() || desc.slice(0, 28).trim();
+        manualTxns.unshift({
+          id: 'PDF-' + Date.now().toString(36).toUpperCase() + idx,
+          d: dt, a: Math.round(amt * 100) / 100, dc, ty, cat, sub: cat,
+          mer, desc: desc.slice(0, 140), acc: 'Primary Bank ****1234',
+          met: 'PDF Import', ref: '', st: 'Needs review'
+        });
+        added++;
+      });
+
+      if (added > 0) { lsSet(LS_MANUAL, manualTxns); rebuildTxns(); render(); }
+      toast(added > 0
+        ? `Imported ${added} PDF txn${added===1?'':'s'} (${skipped} duplicates skipped)`
+        : `No new transactions detected in PDF (${skipped} duplicates) — try Excel/CSV for best accuracy`
+      );
+    }
+
+    async function importBankCSV(input) {
       const file = input.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const lines = String(reader.result || '').split(/\r?\n/).filter(l => l.trim().length > 3);
-          let hdrIdx = lines.findIndex(l => /date/i.test(l) && /(withdrawal|debit|amount|remark|description|particular)/i.test(l));
-          if (hdrIdx < 0) { toast('Could not detect Date & Amount columns in CSV'); input.value = ''; return; }
-          const hdrs = parseCSVLine(lines[hdrIdx]).map(h => h.toLowerCase());
-          const iDate = hdrs.findIndex(h => /transaction date|txn date|value date|date/.test(h));
-          const iDesc = hdrs.findIndex(h => /remark|description|particular|narration|merchant/.test(h));
-          const iDeb = hdrs.findIndex(h => /withdrawal|debit/.test(h));
-          const iCred = hdrs.findIndex(h => /deposit|credit/.test(h));
-          const iAmt = hdrs.findIndex(h => /^amount/.test(h));
-
-          // Duplicate key set from existing TXNS
-          const seen = new Set(TXNS.map(t => `${t.d}|${Math.round(t.a)}|${t.dc}`));
-          let added = 0, skipped = 0;
-          for (let r = hdrIdx + 1; r < lines.length; r++) {
-            const cols = parseCSVLine(lines[r]);
-            if (cols.length < 3) continue;
-            const dt = parseFlexDate(cols[iDate]);
-            if (!dt) continue;
-            const desc = (iDesc >= 0 ? cols[iDesc] : '') || 'Bank CSV Entry';
-            const cleanNum = v => parseFloat(String(v || '').replace(/[^0-9.\-]/g, '')) || 0;
-            let amt = 0, dc = 'Debit';
-            if (iDeb >= 0 || iCred >= 0) {
-              const dVal = iDeb >= 0 ? cleanNum(cols[iDeb]) : 0;
-              const cVal = iCred >= 0 ? cleanNum(cols[iCred]) : 0;
-              if (cVal > 0) { amt = cVal; dc = 'Credit'; }
-              else if (dVal > 0) { amt = dVal; dc = 'Debit'; }
-            } else if (iAmt >= 0) {
-              const v = cleanNum(cols[iAmt]);
-              if (v < 0) { amt = Math.abs(v); dc = 'Debit'; }
-              else if (v > 0) { amt = v; dc = 'Credit'; }
-            }
-            if (amt <= 0) continue;
-
-            const dupKey = `${dt}|${Math.round(amt)}|${dc}`;
-            if (seen.has(dupKey)) { skipped++; continue; }
-            seen.add(dupKey);
-
-            const low = desc.toLowerCase();
-            let ty = dc === 'Credit' ? 'Income' : 'Expense';
-            let cat = dc === 'Credit' ? 'Other Income' : 'Local Merchants (UPI)';
-            if (dc === 'Debit') {
-              if (/emi|nach|bajaj|hdb|personal_loan|moneyview|aditya birla|LoanA|dsp fin/i.test(low)) { ty = 'Loan EMI'; cat = 'Loan & EMI'; }
-              else if (/mutual_fund|sip|mutual|groww|zerodha/i.test(low)) { ty = 'Investment or savings'; cat = 'Investments'; }
-              else if (/swiggy|zomato|mcd|kfc|cafe|biryani|restaurant/i.test(low)) cat = 'Restaurants & Delivery';
-              else if (/blinkit|zepto|instamart|dmart|grocery|supermarket/i.test(low)) cat = 'Groceries';
-              else if (/iocl|bpcl|hpcl|petrol|fuel|uber|ola|rapido|metro|irctc/i.test(low)) cat = 'Transport & Fuel';
-              else if (/airtel|jio|electricity|broadband|wifi|bill/i.test(low)) cat = 'Mobile & Internet';
-              else if (/amazon|flipkart|myntra|ajio|meesho/i.test(low)) cat = 'Shopping & Clothing';
-            } else if (/employer|salary/i.test(low)) {
-              cat = 'Salary';
-            }
-            const mer = desc.split('/')[1]?.trim() || desc.slice(0, 28).trim();
-            manualTxns.unshift({
-              id: 'CSV-' + Date.now().toString(36).toUpperCase() + r,
-              d: dt, a: Math.round(amt * 100) / 100, dc, ty, cat, sub: cat,
-              mer, desc: desc.slice(0, 140), acc: 'ICICI Bank ****1234',
-              met: 'CSV Import', ref: '', st: 'Manual'
-            });
-            added++;
-          }
-          if (added > 0) {
-            lsSet(LS_MANUAL, manualTxns);
-            rebuildTxns();
-            render();
-          }
-          toast(added > 0 ? `Imported ${added} new txn${added===1?'':'s'} (${skipped} duplicates skipped)` : `No new txns found (${skipped} already in MC Pulse)`);
-        } catch {
-          toast('Could not read CSV file');
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      try {
+        if (ext === 'xlsx' || ext === 'xls') {
+          toast('Reading Excel statement locally…');
+          await loadExternalScriptOnce(
+            'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+            () => typeof window.XLSX !== 'undefined'
+          );
+          const buf = await file.arrayBuffer();
+          const wb = window.XLSX.read(buf, { type: 'array', cellDates: false });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+          const res = ingestTabularRows(rows, 'Excel Import');
+          toast(res.ok
+            ? (res.added > 0 ? `Imported ${res.added} Excel txn${res.added===1?'':'s'} (${res.skipped} duplicates skipped)` : `No new txns found (${res.skipped} duplicates skipped)`)
+            : res.msg
+          );
+        } else if (ext === 'pdf') {
+          await importBankPDF(file);
+        } else {
+          const text = await file.text();
+          const lines = String(text || '').split(/\r?\n/).filter(l => l.trim().length > 3);
+          const rows = lines.map(parseCSVLine);
+          const res = ingestTabularRows(rows, 'CSV Import');
+          toast(res.ok
+            ? (res.added > 0 ? `Imported ${res.added} new txn${res.added===1?'':'s'} (${res.skipped} duplicates skipped)` : `No new txns found (${res.skipped} duplicates skipped)`)
+            : res.msg
+          );
         }
+      } catch (err) {
+        toast('Import failed: ' + (err?.message || 'Unsupported format'));
+      } finally {
         input.value = '';
-      };
-      reader.readAsText(file);
+      }
     }
 
     function exportMCBackup() {
@@ -9360,7 +9501,7 @@ function renderHome() {
               ${(S.fCat!=='ALL'||S.q||S.qChip!=='ALL')?`<button class="btn" onclick="S.fCat='ALL';S.q='';S.qChip='ALL';render()">Clear filter ✕</button>`:''}
             </div>
             <div class="tx-actions">
-              <button class="btn" onclick="document.getElementById('csv-import-file').click()" title="Import ICICI or Bank CSV statement">+ Import CSV</button>
+              <button class="btn" onclick="document.getElementById('csv-import-file').click()" title="Import Bank CSV, Excel (.xlsx/.xls), or PDF statement — 100% local in browser">+ Import Statement</button>
               <button class="btn" onclick="exportCSV()"><span class="p-d">Export </span>CSV</button>
               <button class="btn" onclick="exportJSON()"><span class="p-d">Backup </span><span class="p-m">Save </span>JSON</button>
               <button class="btn" onclick="document.getElementById('import-file').click()"><span class="p-d">Import </span><span class="p-m">Load </span>JSON</button>
@@ -10445,7 +10586,7 @@ function renderHome() {
   </div>
   <input type="file" id="mc-import-file" accept=".json,application/json" style="display:none" onchange="importMCBackup(this)" />
 
-  <input id="csv-import-file" type="file" accept=".csv,.txt" style="display:none" onchange="importBankCSV(this)" />
+  <input id="csv-import-file" type="file" accept=".csv,.txt,.xlsx,.xls,.pdf" style="display:none" onchange="importBankCSV(this)" />
   <div id="wrap-modal-bg" class="wrap-bg" onclick="if(event.target===this) closeMonthWrap()">
     <div id="wrap-card-root" class="wrap-card"></div>
   </div>
