@@ -10,3 +10,12 @@
 .first-run a:focus-visible,.first-run button:focus-visible{outline:3px solid #4689ef;outline-offset:3px}
 .welcome-foot{font-size:13px;line-height:2.1;margin-top:12px}.welcome-foot a{color:inherit;text-underline-offset:3px}
 @media(max-width:680px){.first-run .paths{grid-template-columns:1fr;gap:8px}.first-run .paths>*{padding:12px 16px}}
+
+.ledger-guide{margin:12px 0;padding:14px 20px!important}.ledger-guide summary{cursor:pointer;font-weight:650;line-height:1.65}
+.ledger-guide .check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px;margin:14px 0}
+.ledger-guide .check-grid>div{background:#71a7bd17;padding:13px;border-radius:16px;overflow-wrap:anywhere}
+.ledger-guide b{display:block;margin-bottom:5px}
+.ledger-guide p{line-height:1.55;margin:12px 0}.ledger-guide a{color:inherit;text-decoration:underline}
+.guide-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.ledger-guide :focus-visible{outline:3px solid #448de5;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.first-run *,.ledger-guide *{animation:none!important;transition:none!important}}

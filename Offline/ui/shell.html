@@ -29,6 +29,38 @@
 <style id="mc-pulse-zero-lag">{{styles/scroll.css}}</style>
 
 <style>{{styles/panel.css}}{{styles/motion.css}}{{styles/polish.css}}{{styles/palette.css}}{{styles/detail.css}}{{styles/glass.css}}{{styles/centre.css}}{{styles/workspace.css}}{{styles/depth.css}}</style>
+<style id="mc-pulse-upgrades">
+#pulse-toast-stack{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483600;display:grid;gap:9px;max-width:min(380px,90vw);pointer-events:none}
+#pulse-toast-stack .pulse-notice{pointer-events:auto;border-radius:20px;padding:15px 18px;box-shadow:0 12px 38px #07182930,inset 0 2px 3px #ffffff55;border:1px solid #93aec75c;background:#f5fcfff5;color:#102843;backdrop-filter:blur(16px);text-align:left;font:600 14px/1.45 system-ui;cursor:pointer;overflow-wrap:anywhere}
+.dark #pulse-toast-stack .pulse-notice{background:#18364bf5;color:#f1f9ff}
+.pulse-notice:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#3993e5;margin-right:9px}.pulse-notice.error:before{background:#f43f5e}.pulse-notice.ok:before{background:#13ac81}
+html body #pulse-tools .mc-negative{display:inline;color:#f43f5e!important;font:inherit}
+html.dark body #pulse-tools .mc-negative{color:#fb7185!important}
+.mc-sr{position:absolute!important;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#choices .btn.mc-selected{outline:2px solid #249e91;outline-offset:-2px;background:#369f9d30!important}
+.mc-examples,.mc-step>div{display:flex;gap:5px;flex-wrap:wrap}
+.mc-step{min-width:0}.mc-step .btn{min-width:36px;min-height:36px;margin:3px 0}
+html body .ed-heading{flex-wrap:wrap;gap:10px}
+.mc-mix{background:transparent;display:grid;grid-template-columns:1fr auto;gap:5px;color:inherit;cursor:pointer;border:none;text-align:left;font:inherit;padding:9px 2px;width:100%}
+.mc-mix progress{grid-column:1/-1;width:100%;accent-color:#078575}.mc-mix:hover{background:#35a89b1a}
+html body .cc-launch .mc-fast{border-radius:40px;min-height:38px}
+@media(max-width:960px){
+html body .cc-launch{grid-template-columns:minmax(0,1fr) auto}
+html body .cc-launch :is(.cc-go,.cc-themes){grid-column:1/-1}
+html body .cc-launch .mc-fast{align-self:stretch;white-space:nowrap}
+html body .cc-launch .ed-launch{min-width:0;width:100%}
+}
+html body #pulse-tools .mc-step button{min-width:40px}
+html body #pulse-tools .mc-step .mc-prev,html body #pulse-tools .mc-step .mc-next{font-size:20px}
+html body .mc-mix span{overflow-wrap:anywhere}
+@media(max-width:960px){
+ html:root[data-accent] body #subbar #period-pills{display:flex!important;flex-flow:row nowrap!important;min-width:0!important;width:100%!important;max-width:100%;overflow-x:auto;scrollbar-width:none;border-radius:999px!important;gap:1px!important;padding:3px!important;justify-content:flex-start!important}
+ html:root[data-accent] body #subbar #period-pills button{flex:1 0 auto!important;min-width:max-content!important;white-space:nowrap!important;padding:2px clamp(4px,1.4vw,10px)!important;font-size:clamp(11px,3vw,13px)!important;height:36px!important}
+ #period-pills::-webkit-scrollbar{display:none}
+ html:root[data-accent] body #subbar #ind-period{display:none!important}
+ html:root[data-accent] body #subbar #period-pills button.active{background:linear-gradient(150deg,#028579,#005650)!important;box-shadow:inset 0 2px 2px #ffffff52,0 2px 4px #1233!important;color:white!important}
+}
+</style>
 </head>
 <body>
   <template id="pulse-notices"><div class="pulse-notices">{{notices}}</div></template>

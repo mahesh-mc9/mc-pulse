@@ -28,6 +28,7 @@ function homeStudio(){
  const explore=document.createElement('button')
  explore.type='button';explore.className='ed-launch';explore.textContent='Online · Tools + AI ↗'
  explore.onclick=()=>openPulse('Desk');launch.append(explore)
+ const quick=document.createElement('button');quick.type='button';quick.className='btn mc-fast';quick.textContent='+ Quick log';quick.onclick=openQuickLog;launch.append(quick)
  hero.after(launch)
  if(!db.entries.length&&!db.accounts.length){
  const intro=document.createElement('section')

@@ -9,7 +9,7 @@ function projection(){
 }
 function payoff(l){
  const a=schedule(l),b=schedule(l,l.extra)
- if(!b)return alert('Payment is too small or term exceeds 1,200 months.')
+ if(!b)return pulseToast('Payment is too small or term exceeds 1,200 months.','error')
  ask(l.name,line('Base term',a?a.length+' months':'Payment insufficient')+line('With extra',b.length+' months')+line('Estimated interest saved',a?money(sum(a,x=>x.interest)-sum(b,x=>x.interest)):'—')+'<small>Fixed interest, monthly payments. Payment / principal / interest / balance</small>'+b.map((r,i)=>line('Month '+(i+1),[r.payment,r.payment-r.interest,r.interest,r.p].map(money).join(' / '))).join(''))
 }
 function payLoan(l){
@@ -58,7 +58,7 @@ function settings(){
  return reviewPanel()+block('Device',appearanceButtons()+button('Recovery',()=>openPulse('Recovery'))+button(document.documentElement.classList.contains('dark')?'Light theme':'Dark theme',()=>document.getElementById('theme-btn').click())+button('Dashboard',()=>{
  const order=db.prefs.order||['summary','budgets','bills','recent']
  ask('Dashboard order',['summary','budgets','bills','recent'].map(k=>select(k,k,['Hide','1','2','3','4'],order.includes(k)?String(order.indexOf(k)+1):'Hide')).join(''),f=>commit(d=>{d.prefs.order=Object.keys(f).filter(k=>f[k]!=='Hide').sort((a,b)=>f[a]-f[b]);if(!d.prefs.order.length)throw Error('Keep at least one panel')}))
- })+button('Undo last save',()=>{if(!previous)return alert('No previous save');if(confirm('Restore the previous local snapshot?'))return replaceAll(previous)})+'<p>Records live in this browser. Keep backups before moving the file, switching browsers or clearing storage.</p>')+
+ })+button('Undo last save',()=>{if(!previous)return pulseToast('No previous save');if(confirm('Restore the previous local snapshot?'))return replaceAll(previous)})+'<p>Records live in this browser. Keep backups before moving the file, switching browsers or clearing storage.</p>')+
  block('Privacy',button(secret?'Change passphrase':'Enable encrypted lock',()=>ask('Encrypt local records',password(true),f=>commit(()=>{},checked(f))))+'<p>'+(secret?'Locked after five minutes of inactivity.':'Local storage is currently unencrypted.')+' The eye button masks dashboard amounts only. Edit forms and exports show values.</p>'+button('Licenses & privacy',showNotices))+
  block('Full backup',button('Back up everything',backupDialog)+button('Restore',restoreFile))+
  block('Cross-device transfer','<p>Use an encrypted backup on another device or exchange encrypted snapshots through your own WebDAV server.</p>'+button('Upload',()=>syncCloud(true))+button('Download',()=>syncCloud(false))+(remote?button('Sync now',tickSync)+button('Disconnect',()=>{disconnect();draw()}):button('Connect sync',connect)))

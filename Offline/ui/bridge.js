@@ -26,7 +26,7 @@ function periodOptions(all){
  return [['Dashboard','Dashboard · '+describePeriod(S.period)],'Month',...all]
 }
 window.openPulse=(tab='Accounts',mode,entry)=>{
- if(!ready&&!locked)return alert('Account storage is still opening. If it stays unavailable, check browser storage permissions.')
+ if(!ready&&!locked)return pulseToast('Account storage is still opening. If it stays unavailable, check browser storage permissions.')
  if(locked)return
  if(S.tab!==routes[tab][0]){S.tab=routes[tab][0];render()}
  if(!active){

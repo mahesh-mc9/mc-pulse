@@ -14,18 +14,19 @@ function goDesk(s){desk=s;draw();window.scrollTo(0,0)}
 function workspace(){
  const bar=sections.map(s=>button(s,()=>goDesk(s),s===desk?'primary':'')).join('')
  const labels={Display:'Display & shortcuts',Review:'Financial health',Cards:'Card intelligence',Personal:'Household & documents',Overview:'Rules & confidence',Import:'Statement review',Plan:'Spending plan',Calendar:'Financial calendar',Search:'Search the ledger',Safety:'Data health & portability'}
- const header='<section class="wide ed-head"><div class="ed-heading"><div><small>'+edition.toUpperCase()+' · '+(portableSeed?'PORTABLE COPY':'MC PULSE')+'</small><h2>'+labels[desk]+'</h2></div>'+input('workspaceMonth','Report month',period,'month')+'</div><nav aria-label="Workspace">'+bar+'</nav></section>'
+ const header='<section class="wide ed-head"><div class="ed-heading"><div><small>'+edition.toUpperCase()+' · '+(portableSeed?'PORTABLE COPY':'MC PULSE')+'</small><h2>'+labels[desk]+'</h2></div>'+workspaceStepper()+'</div><nav aria-label="Workspace">'+bar+'</nav></section>'
  const content={Display:displayDesk,Review:reviewFinance,Cards:cardDesk,Personal:personalDesk,Overview:overviewDesk,Import:importDesk,Plan:planDesk,Calendar:calendarDesk,Search:searchDesk,Safety:safetyDesk}
  return header+content[desk]()
 }
 function wireWorkspace(){
+ main.querySelector('.mc-prev')?.setAttribute('aria-label','Previous month');main.querySelector('.mc-next')?.setAttribute('aria-label','Next month')
  if(desk==='Display')liveMeter()
  if(desk==='Import')wireInbox()
  $('#tool-body [name=workspaceMonth]').onchange=e=>{if(validDate(e.target.value+'-01')){period=e.target.value;draw()}}
  if(desk==='Calendar')main.querySelectorAll('[data-cal]').forEach(el=>el.onclick=()=>openDay(el.dataset.cal))
  if(desk==='Search'){
  const form=$('#ed-ask')
- form.onsubmit=e=>{e.preventDefault();question=form.elements.q.value.trim();draw()}
+ form.onsubmit=e=>{e.preventDefault();mixFilter=null;question=form.elements.q.value.trim();draw()}
  }
  
 }
@@ -136,10 +137,13 @@ function searchLedger(raw){
 }
 function searchDesk(){
  const examples=['Swiggy last 6 months','Expenses above 5000','Refunds pending','Highest spending month','Total interest paid','Compare January and February','Card payments March']
- const form='<form id="ed-ask">'+input('q','Merchant, category, account, reference or supported question',question,'search','required')+'<button class="btn btn-primary">Find</button></form>'+examples.map(s=>button(s,()=>{question=s;draw()})).join('')
+ const form='<form id="ed-ask">'+input('q','Merchant, category, account, reference or supported question',question,'search','required')+'<button class="btn btn-primary">Find</button></form>'+examples.map(s=>button(s,()=>{mixFilter=null;question=s;draw()})).join('')
  let result=''
  const compare=question.match(/^compare (\w+) (?:and|vs) (\w+)$/i)
- if(compare){
+ if(mixFilter!==null&&mixFilter===question){
+ currentHits=latest(monthRows(period).filter(t=>t.type==='Expense'&&t.category===mixFilter))
+ result=line(period+' · '+currentHits.length+' expenses',money(sum(currentHits,t=>t.amount)),button('Clear filter',()=>{mixFilter=null;question='';draw()}))+transactions(currentHits.slice(0,50))+button('Export category CSV',()=>exportCSV(currentHits))
+ }else if(compare){
  const lookup=s=>['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(s.toLowerCase().slice(0,3))+1
  result=compare.slice(1).map(s=>{
  if(!lookup(s))return '<p>Use month names for this comparison.</p>'

@@ -8,6 +8,7 @@ function build(){
   html=html.replace(pattern,()=>value)
  }
  replace(/if\(location.protocol!=='file:'&&'serviceWorker' in navigator.*register\('\.\/sw.js'\)/,'// No service worker in hosted mode')
+ replace(/ hero\.after\(launch\)/,' hero.after(launch)\n'+read('health.js'))
  replace(/ launch\.after\(intro\)/,read('first-run.js'))
  replace(/<\/head>/,'<style>'+read('first-run.css')+'</style></head>')
  return html

@@ -87,7 +87,7 @@ seed.entries=dates.map((date,i)=>({date,id:'archive'+i,type:'Expense',name:'Fixt
  const nodes=[...document.querySelectorAll('#period-pills button')]
  return [document.documentElement.scrollWidth-innerWidth,nodes.some(n=>n.scrollWidth>n.clientWidth+1),new Set(nodes.map(n=>n.offsetTop)).size]
  })
- assert.deepEqual(sizes,[0,false,width<=960?2:1],String(width)+'px '+sizes)
+ assert.deepEqual(sizes,[0,false,1],String(width)+'px '+sizes)
  if(width>960)assert.ok(await p.evaluate(()=>{const center=n=>{const r=document.querySelector(n).getBoundingClientRect();return r.y+r.height/2};return Math.abs(center("#p2p-toggle")-center("#period-pills"))<3}))
  if(process.env.SHOTS&&[320,390,1300].includes(width)){
  await p.waitForTimeout(380)

@@ -27,17 +27,48 @@ function openPalette(){
  if(native){main.hidden=true;root.hidden=false}
  const choices=[...sections.map(s=>[s,()=>{desk=s;openPulse('Desk')}]),...Object.entries(routes).filter(([k])=>k!=='Desk').map(([k,v])=>[v[1],()=>openPulse(k)]),['Add entry',()=>{openPulse('Ledger');edit('entries')}]]
  function exit(){modal.close();if(native){main.hidden=false;if(!active)root.hidden=true}}
- function launch(fn){exit();fn()}
+ function launch(fn){exit();return fn()}
  const marker=actions.length
- ask('Go to',input('lookup','Page or ledger search','','search','autocomplete="off"')+'<div id="choices"></div>',f=>launch(()=>{desk='Search';question=f.lookup;openPulse('Desk')}),'Search ledger')
+ ask('Go to · ↑↓ + Enter',input('lookup','Page or ledger search','','search','autocomplete="off"')+'<div id="choices"></div>',f=>launch(()=>{desk='Search';mixFilter=null;question=f.lookup;openPulse('Desk')}),'Search ledger')
  const box=$('#choices'),q=modal.querySelector('[name=lookup]')
  const fixed=actions.length
+ const tools=[
+ ['+ Quick log',openQuickLog],
+ ['Add full entry',()=>{openPulse('Ledger');edit('entries')}],
+ ['Import statement',()=>{desk='Import';openPulse('Desk')}],
+ ['Toggle privacy blur',()=>document.getElementById('priv-btn').click()],
+ ['Toggle light / dark mode',()=>document.getElementById('theme-btn').click()],
+ ['Accountant report',()=>{if(!active)openPulse('Centre');reportDialog()}],
+ ['Export filtered CSV',()=>exportCSV(filtered())],
+ ['Portable HTML backup',()=>{if(!active)openPulse('Settings');portableExport()}],
+ ['Back up everything',backupDialog]
+ ]
+ choices.push(...tools)
+ let selected=-1
+ function highlight(i){
+ const list=[...box.querySelectorAll('button')]
+ if(!list.length)return
+ selected=(i+list.length)%list.length
+ list.forEach((b,j)=>{b.classList.toggle('mc-selected',j===selected);b.id='mc-command-'+j})
+ q.setAttribute('aria-activedescendant',list[selected].id)
+ list[selected].scrollIntoView({block:'nearest'})
+ }
+ q.onkeydown=e=>{
+ if(e.isComposing)return
+ if(['ArrowUp','ArrowDown'].includes(e.key)){
+ e.preventDefault();highlight(selected<0?(e.key==='ArrowDown'?0:-1):selected+(e.key==='ArrowDown'?1:-1))
+ }else if(e.key==='Enter'&&!e.shiftKey){
+ const item=box.querySelectorAll('button')[selected<0?0:selected]
+ if(item){e.preventDefault();item.click()}
+ }
+ }
  q.oninput=()=>{
+ selected=-1;q.removeAttribute('aria-activedescendant')
  actions.length=fixed
  box.innerHTML=choices.filter(([label])=>merchantKey(label).includes(merchantKey(q.value))).map(([label,fn])=>button(label,()=>launch(fn))).join('')
  }
  q.oninput();q.focus()
- modal.addEventListener('close',()=>{if(native){main.hidden=false;if(!active)root.hidden=true}if(!active)actions.length=marker},{once:true})
+ modal.addEventListener('close',()=>{if(native){main.hidden=false;if(!active)root.hidden=true}if(!active&&!modal.open)actions.length=marker},{once:true})
 }
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!modal.open){e.preventDefault();openPalette()}

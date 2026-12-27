@@ -1,4 +1,4 @@
-const preview=document.querySelector('#preview'),buttons=[...document.querySelectorAll('.picker button')]
+const preview=document.querySelector('#preview'),buttons=[...document.querySelectorAll('#gallery .picker button')]
 let phoneView=false
 let theme='Crystal',dark=false
 for(const button of buttons)button.onclick=()=>{
@@ -10,6 +10,7 @@ for(const button of buttons)button.onclick=()=>{
 function updatePreview(){
  const mode=dark?'dark':'light'
  preview.src='../docs/'+(phoneView?'phone-':'')+theme+'-'+mode+'.png'
+ document.querySelector('#companion').src='../docs/phone-'+theme+'-'+mode+'.png'
  preview.alt=theme+' dashboard in '+mode+' mode with fictional transactions'
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)preview.animate([{opacity:.6},{opacity:1}],300)
 }
@@ -27,7 +28,7 @@ tour.onclick=()=>showStep(step<0?0:-1)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)showStep(-1)})
 
 const devices=[...document.querySelectorAll('.devices button')]
-for(const item of devices)item.onclick=()=>{
+function showDevice(item){
  phoneView=item.id==='phone'
  for(const b of devices)b.setAttribute('aria-pressed',b===item)
  preview.parentElement.classList.toggle('phone',phoneView)
@@ -43,3 +44,30 @@ function project(){
 }
 bills.oninput=reserve.oninput=project
 project()
+
+const narrow=matchMedia('(max-width:680px)')
+let picked=false
+function syncDevice(){if(!picked)showDevice(devices[narrow.matches?1:0])}
+for(const item of devices)item.onclick=()=>{picked=true;showDevice(item)}
+narrow.addEventListener('change',syncDevice)
+syncDevice()
+const night=document.querySelector('#night')
+function setNight(value){
+ document.documentElement.classList.toggle('night',value)
+ night.setAttribute('aria-pressed',String(value))
+ night.textContent=value?'☀':'☾'
+ if(dark!==value)document.querySelector('#mode').click()
+}
+night.onclick=()=>setNight(night.getAttribute('aria-pressed')!=='true')
+setNight(matchMedia('(prefers-color-scheme: dark)').matches)
+const flows=[
+ ['Fictional entries → Temporary memory','Refreshing clears practice changes. Never put a real statement in the demo.'],
+ ['Statement → Browser ledger → Your backup','The app processes entries locally. Save an encrypted backup outside the browser before clearing data or changing files.'],
+ ['Browser ledger → Services you enable','Core tools work locally. Check requests before sharing information with an AI or quote provider. WebDAV sync uses encrypted snapshots.']
+]
+const choices=[...document.querySelectorAll('#privacy-tabs button')]
+choices.forEach((b,i)=>b.onclick=()=>{
+ choices.forEach(c=>c.setAttribute('aria-pressed',String(c===b)))
+ document.querySelector('#route').textContent=flows[i][0]
+ document.querySelector('#explain').textContent=flows[i][1]
+})

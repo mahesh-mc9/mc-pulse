@@ -28,7 +28,7 @@ async function test(){
   await wait(1500)
   id=(await wd('/session',{capabilities:{alwaysMatch:{browserName:'chrome','goog:chromeOptions':{args:['--headless=new','--force-prefers-reduced-motion']}}}})).sessionId
  }
- for(const width of [390,1280]){
+ for(const width of [320,390,768,1280]){
   if(page)await page.setViewportSize({width,height:880})
   else await wd('/window/rect',{width:1300,height:1050})
   for(const url of ['/','/welcome/','/guide/']){
@@ -42,7 +42,9 @@ async function test(){
    const inspect=()=>{
     const doc=document.querySelector('iframe')?.contentDocument||document
     const w=doc.documentElement.clientWidth
-    const rects=[...doc.querySelectorAll('.paths>*,nav a,header a.button')].map(e=>e.getBoundingClientRect())
+    const rects=[...doc.querySelectorAll('.paths>*,nav a,header a.button')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect())
+    const pills=[...doc.querySelectorAll('#period-pills button')]
+    if(pills.length&&new Set(pills.map(x=>x.offsetTop)).size!==1)throw Error('Period bar wrapped')
     const collision=rects.some((r,i)=>rects.slice(i+1).some(t=>Math.min(t.right,r.right)>Math.max(t.left,r.left)+1&&Math.min(t.bottom,r.bottom)>Math.max(t.top,r.top)+1))
     return {w,overflow:doc.documentElement.scrollWidth-w,collision,bad:rects.some(r=>r.width<1||r.left<0||r.right>w+1),paths:doc.querySelectorAll('.paths>*').length,failed:[...doc.images].filter(i=>i.complete&&!i.naturalWidth&&i.getBoundingClientRect().width>0).length}
    }

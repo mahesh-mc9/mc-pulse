@@ -8,10 +8,110 @@ const options=(list,v)=>list.map(item=>{let [k,n]=Array.isArray(item)?item:[item
 const select=(key,label,list,v)=>`<label>${esc(label)}<select class="inp" name="${key}">${options(list,v)}</select></label>`
 const input=(key,label,v='',type='text',extra='required')=>`<label>${esc(label)}<input class="inp" type="${type}" name="${key}" value="${esc(v)}" ${extra}></label>`
 const num=(k,l,v,min=0)=>input(k,l,v,'number',`required step=".01" min="${min}"`)
-const line=(name,value='',tools='')=>`<div class="fin-row pulse-row"><span>${esc(name)}</span><strong>${esc(value)}</strong>${tools}</div>`
+const line=(name,value='',tools='')=>`<div class="fin-row pulse-row"><span>${esc(name)}</span><strong>${fmtVisualMoney(value)}</strong>${tools}</div>`
 const block=(title,body,tool='',cls='')=>`<section class="card card-lift ${cls}"><header class="sh"><h2>${esc(title)}</h2>${tool}</header>${body||'<small>No records yet</small>'}</section>`
 const bar=(n,d)=>`<progress max="100" value="${d>0?Math.max(0,Math.min(100,n/d*100)):0}"></progress>`
-function report(e){alert(e.message||e)}
+
+function pulseToast(text,kind='info'){
+ const target=document.querySelector('dialog[open]')||document.body
+ let stack=document.getElementById('pulse-toast-stack')
+ if(!stack){stack=document.createElement('div');stack.id='pulse-toast-stack';stack.setAttribute('aria-live','polite')}
+ if(stack.parentElement!==target)target.append(stack)
+ const b=document.createElement('button')
+ b.type='button';b.className='pulse-notice '+kind;b.textContent=String(text)
+ b.title='Dismiss notification';b.onclick=()=>b.remove()
+ stack.append(b)
+ if(stack.children.length>4)stack.firstElementChild.remove()
+ setTimeout(()=>b.remove(),kind==='error'?5500:3800)
+}
+function fmtVisualMoney(v){
+ const s=String(v??'')
+ const match=s.match(/^[−-]\s*(₹[\d,]+(?:\.\d+)?)(.*)$/s)
+ return match?'<span class="mc-negative"><span class="mc-sr">Negative </span>'+esc(match[1])+'</span>'+esc(match[2]):esc(s)
+}
+const fmtVisualKpi=fmtVisualMoney
+function parseQuickLine(raw){
+ const tokens=raw.trim().split(/\s+/)
+ let date=today(),type='Expense',accountKind='',amount,haveDate=false,haveType=false
+ const names=[],kinds={income:'Income',refund:'Refund',invest:'Investment',emi:'Loan payment'}
+ for(const token of tokens){
+  const s=token.toLowerCase()
+  if(/^(today|yesterday|\d{4}-\d\d-\d\d)$/.test(s)){
+   if(haveDate)throw Error('Use one date.')
+   haveDate=true;date=s==='today'?today():s==='yesterday'?isoDay(today(),-1):s
+   if(!validDate(date))throw Error('Check the calendar date.')
+  }else if(Object.hasOwn(kinds,s)){
+   if(haveType)throw Error('Use one transaction type.')
+   type=kinds[s];haveType=true
+  }else if(s==='card'||s==='cash'){
+   if(accountKind)throw Error('Use one account hint.')
+   accountKind=s==='cash'?'Cash':'Credit card'
+  }else if(/^₹?(?:\d+|\d{1,3}(?:,\d{2})*,\d{3})(?:\.\d{1,2})?$/.test(s)){
+   if(amount!==undefined)throw Error('Enter just one amount.')
+   amount=cents(s.replace(/[₹,]/g,''))
+  }else if(/^[₹+\-−]?\d/.test(s)&&!/[a-z]/i.test(s))throw Error('Use a positive amount with up to two decimals.')
+  else names.push(token)
+ }
+ const name=names.join(' ').trim()
+ if(!name||!Number.isSafeInteger(amount)||amount<=0)throw Error('Enter a description and a positive amount.')
+ const category=classifyRecord(name).category
+ const candidates=db.accounts.filter(a=>!accountKind||a.kind===accountKind)
+ return {name,date,amount,type,category,account:candidates.length===1?candidates[0].id:'',accountKind}
+}
+function openQuickLog(){
+ if(!ready||locked||modal.open)return
+ if(!active)openPulse('Ledger')
+ if(!db.accounts.length){edit('accounts');pulseToast('Add an account before logging a transaction.');return}
+ const samples=['Swiggy 450','Uber 320 yesterday','Amazon 1999 card','Salary 95000 income','SIP 10000 invest']
+ ask('Quick log',input('quick','Description, amount and optional hints','','text','required autocomplete="off"')+
+ '<div class="mc-examples">'+samples.map(t=>'<button class="btn" type="button">'+t+'</button>').join('')+'</div>'+
+ '<p>Use today, yesterday or YYYY-MM-DD. Add income, refund, invest or emi, and cash or card.</p><div aria-live="polite" id="quick-preview"></div>'+
+ select('quickAccount','Account',[['','Choose account'],...accList()]),async f=>{
+  const t=parseQuickLine(f.quick)
+  const account=db.accounts.find(a=>a.id===f.quickAccount)
+  if(!account||t.accountKind&&account.kind!==t.accountKind)throw Error('Choose an account matching the hint or remove the hint.')
+  delete t.accountKind;t.account=account.id
+  edit('entries',{},t)
+ },'Review entry')
+ const q=modal.querySelector('[name=quick]'),a=modal.querySelector('[name=quickAccount]'),out=$('#quick-preview')
+ const refresh=()=>{
+  try{
+   const t=parseQuickLine(q.value)
+   if(t.account||!db.accounts.some(ac=>ac.id===a.value&&(!t.accountKind||ac.kind===t.accountKind)))a.value=t.account
+   out.innerHTML=line(t.name,money(t.amount))+line(t.type,t.date)+line('Suggested category',t.category)
+   if(t.accountKind&&!db.accounts.some(ac=>ac.kind===t.accountKind))out.append('No matching account. Remove the hint or add an account first.')
+  }catch(e){out.textContent=e.message}
+ }
+ q.oninput=refresh
+ for(const chip of modal.querySelectorAll('.mc-examples button'))chip.onclick=()=>{q.value=chip.textContent;refresh();q.focus()}
+ q.focus()
+}
+function stepWorkspace(n){
+ const next=n?shift(period,n):month()
+ if(!validDate(next+'-01'))return pulseToast('Month outside the supported range.')
+ period=next;draw()
+}
+function workspaceStepper(){
+ return '<div class="mc-step">'+input('workspaceMonth','Report month',period,'month')+'<div>'+button('‹',()=>stepWorkspace(-1),'mc-prev')+button('Today',()=>stepWorkspace(0))+button('›',()=>stepWorkspace(1),'mc-next')+'</div></div>'+button('+ Quick log',openQuickLog)
+}
+document.addEventListener('keydown',e=>{
+ if(locked||!ready||e.defaultPrevented||modal.open||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable=true]'))return
+ if((e.ctrlKey&&e.shiftKey&&e.code==='KeyL')||(e.altKey&&!e.ctrlKey&&e.code==='KeyN')){e.preventDefault();openQuickLog()}
+ if(active&&page==='Desk'&&e.altKey&&!e.ctrlKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();stepWorkspace(e.key==='ArrowLeft'?-1:1)}
+},true)
+let mixFilter=null
+function spendingMixCard(rows){
+ const totals=new Map()
+ for(const t of rows)if(t.type==='Expense'&&t.date.startsWith(month()))totals.set(t.category,(totals.get(t.category)||0)+t.amount)
+ const total=[...totals.values()].reduce((a,b)=>a+b,0)
+ if(!total)return ''
+ return '<h3>Spending mix · expenses before refunds</h3>'+[...totals].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([label,value])=>{
+ const index=actions.push(()=>{period=month();desk='Search';mixFilter=label;question=label;openPulse('Desk')})-1
+ return '<button class="mc-mix" data-act="'+index+'" type="button"><span>'+esc(label)+'</span><b>'+esc(money(value))+'</b>'+bar(value,total)+'</button>'
+ }).join('')
+}
+
+function report(e){pulseToast(e?.message||e,"error")}
 root.addEventListener('click',async e=>{let b=e.target.closest('[data-act]');if(b)try{await actions[b.dataset.act]()}catch(err){report(err)}})
 function ask(title,body,save,ok='Save',locked=false){
  modal.innerHTML=`<form><header class="modal-hdr"><h2>${esc(title)}</h2>${locked?'':button('Close',()=>modal.close())}</header>${body}<footer>${save?`<button class="btn btn-primary">${esc(ok)}</button>`:''}</footer></form>`
@@ -63,6 +163,7 @@ function edit(k,x={},seed={}){
  if(k==='policies'&&x.renewal&&!record.note)record.note=x.renewal
  if(k==='entries'&&!record.source)record.source='Manual'
  await commit(d=>{if(remember){const key=merchantKey(record.name);d.prefs.learned=[...(d.prefs.learned||[]).filter(r=>r.key!==key),{key,category:record.category}]}if(record.reviewIndex!==undefined){d.prefs.review.splice(record.reviewIndex,1);delete record.reviewIndex}if(x.id)d[k][d[k].findIndex(r=>r.id===x.id)]=record;else d[k].push(record)})
+ if(k==='entries'&&!x.id)pulseToast('Entry saved','ok')
  })
  if(['entries','bills'].includes(k)){
  const type=$('dialog [name=type]'),to=$('dialog [name=to]')

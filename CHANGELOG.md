@@ -1,5 +1,13 @@
 # MC Pulse changes
 
+## [v1.1.0](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.1.0)
+- Log a transaction from one line, review the proposed fields, then save.
+- Use a single reporting row at phone widths and month shortcuts in the workspace.
+- Explore the top five monthly expense categories, with exact category filtering and CSV export.
+- Navigate the command palette with arrow keys. Managed errors use dismissible notices. Negative amounts retain their sign in calculations and exports.
+- Explore seven guided demo questions, compare themes and check ledger coverage on the hosted dashboard.
+- Keep and verify an encrypted backup before switching versions. [Upgrade guide](https://mahesh-mc9.github.io/mc-pulse/guide/#restore)
+
 ## Website and documentation
 - Added an isolated practice ledger, appearance gallery, illustrated setup and automated checks.
 - Preserved the original dashboard URL and all v1.0.0 downloads.

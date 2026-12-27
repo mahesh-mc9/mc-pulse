@@ -5178,6 +5178,38 @@ dialog.shield[open]{display:grid;place-items:center}
 dialog.shield::backdrop{background:var(--background)}
 dialog.shield strong{font-size:2rem;letter-spacing:-.04em}
 </style>
+<style id="mc-pulse-upgrades">
+#pulse-toast-stack{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483600;display:grid;gap:9px;max-width:min(380px,90vw);pointer-events:none}
+#pulse-toast-stack .pulse-notice{pointer-events:auto;border-radius:20px;padding:15px 18px;box-shadow:0 12px 38px #07182930,inset 0 2px 3px #ffffff55;border:1px solid #93aec75c;background:#f5fcfff5;color:#102843;backdrop-filter:blur(16px);text-align:left;font:600 14px/1.45 system-ui;cursor:pointer;overflow-wrap:anywhere}
+.dark #pulse-toast-stack .pulse-notice{background:#18364bf5;color:#f1f9ff}
+.pulse-notice:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#3993e5;margin-right:9px}.pulse-notice.error:before{background:#f43f5e}.pulse-notice.ok:before{background:#13ac81}
+html body #pulse-tools .mc-negative{display:inline;color:#f43f5e!important;font:inherit}
+html.dark body #pulse-tools .mc-negative{color:#fb7185!important}
+.mc-sr{position:absolute!important;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#choices .btn.mc-selected{outline:2px solid #249e91;outline-offset:-2px;background:#369f9d30!important}
+.mc-examples,.mc-step>div{display:flex;gap:5px;flex-wrap:wrap}
+.mc-step{min-width:0}.mc-step .btn{min-width:36px;min-height:36px;margin:3px 0}
+html body .ed-heading{flex-wrap:wrap;gap:10px}
+.mc-mix{background:transparent;display:grid;grid-template-columns:1fr auto;gap:5px;color:inherit;cursor:pointer;border:none;text-align:left;font:inherit;padding:9px 2px;width:100%}
+.mc-mix progress{grid-column:1/-1;width:100%;accent-color:#078575}.mc-mix:hover{background:#35a89b1a}
+html body .cc-launch .mc-fast{border-radius:40px;min-height:38px}
+@media(max-width:960px){
+html body .cc-launch{grid-template-columns:minmax(0,1fr) auto}
+html body .cc-launch :is(.cc-go,.cc-themes){grid-column:1/-1}
+html body .cc-launch .mc-fast{align-self:stretch;white-space:nowrap}
+html body .cc-launch .ed-launch{min-width:0;width:100%}
+}
+html body #pulse-tools .mc-step button{min-width:40px}
+html body #pulse-tools .mc-step .mc-prev,html body #pulse-tools .mc-step .mc-next{font-size:20px}
+html body .mc-mix span{overflow-wrap:anywhere}
+@media(max-width:960px){
+ html:root[data-accent] body #subbar #period-pills{display:flex!important;flex-flow:row nowrap!important;min-width:0!important;width:100%!important;max-width:100%;overflow-x:auto;scrollbar-width:none;border-radius:999px!important;gap:1px!important;padding:3px!important;justify-content:flex-start!important}
+ html:root[data-accent] body #subbar #period-pills button{flex:1 0 auto!important;min-width:max-content!important;white-space:nowrap!important;padding:2px clamp(4px,1.4vw,10px)!important;font-size:clamp(11px,3vw,13px)!important;height:36px!important}
+ #period-pills::-webkit-scrollbar{display:none}
+ html:root[data-accent] body #subbar #ind-period{display:none!important}
+ html:root[data-accent] body #subbar #period-pills button.active{background:linear-gradient(150deg,#028579,#005650)!important;box-shadow:inset 0 2px 2px #ffffff52,0 2px 4px #1233!important;color:white!important}
+}
+</style>
 <style>.first-run.card{padding:clamp(18px,3vw,34px);margin-block:14px;background-image:radial-gradient(ellipse at right top,#39cbbb24,transparent 68%)}
 .first-run small{font-weight:750;letter-spacing:.11em;font-size:11px}
 .first-run h2{margin:9px 0;font-size:clamp(21px,3vw,30px);letter-spacing:-.04em}
@@ -5190,6 +5222,15 @@ dialog.shield strong{font-size:2rem;letter-spacing:-.04em}
 .first-run a:focus-visible,.first-run button:focus-visible{outline:3px solid #4689ef;outline-offset:3px}
 .welcome-foot{font-size:13px;line-height:2.1;margin-top:12px}.welcome-foot a{color:inherit;text-underline-offset:3px}
 @media(max-width:680px){.first-run .paths{grid-template-columns:1fr;gap:8px}.first-run .paths>*{padding:12px 16px}}
+
+.ledger-guide{margin:12px 0;padding:14px 20px!important}.ledger-guide summary{cursor:pointer;font-weight:650;line-height:1.65}
+.ledger-guide .check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px;margin:14px 0}
+.ledger-guide .check-grid>div{background:#71a7bd17;padding:13px;border-radius:16px;overflow-wrap:anywhere}
+.ledger-guide b{display:block;margin-bottom:5px}
+.ledger-guide p{line-height:1.55;margin:12px 0}.ledger-guide a{color:inherit;text-decoration:underline}
+.guide-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.ledger-guide :focus-visible{outline:3px solid #448de5;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.first-run *,.ledger-guide *{animation:none!important;transition:none!important}}
 </style></head>
 <body>
   <template id="pulse-notices"><div class="pulse-notices"><details data-notice="LICENSE"><summary>MIT License</summary><pre>MIT License
@@ -12020,7 +12061,7 @@ function periodOptions(all){
  return [['Dashboard','Dashboard · '+describePeriod(S.period)],'Month',...all]
 }
 window.openPulse=(tab='Accounts',mode,entry)=>{
- if(!ready&&!locked)return alert('Account storage is still opening. If it stays unavailable, check browser storage permissions.')
+ if(!ready&&!locked)return pulseToast('Account storage is still opening. If it stays unavailable, check browser storage permissions.')
  if(locked)return
  if(S.tab!==routes[tab][0]){S.tab=routes[tab][0];render()}
  if(!active){
@@ -12398,13 +12439,13 @@ function centre(){
  const debt=cards+sum(db.loans,l=>l.principal),worth=sum(db.accounts,a=>balance(a,entries))+sum(db.assets,x=>x.value)-sum(db.loans,l=>l.principal)
  const top=merchantGroups(entries.filter(t=>t.date.startsWith(month())),new Map(db.prefs.merchantAliases||[]),db.entries).slice(0,5)
  const history=worthHistory(),last=history.at(-1)
- const metric=(s,v)=>'<div><span>'+esc(s)+'</span><b>'+esc(v)+'</b></div>'
+ const metric=(s,v)=>'<div><span>'+esc(s)+'</span><b>'+fmtVisualKpi(v)+'</b></div>'
  const glass=app.querySelector('.glass-current')?.outerHTML.replaceAll('water-','studio-water-')||''
- const spotlight='<section class="card wide studio-hero">'+glass+'<small>INDIA · '+today()+'</small><h2>Financial Command Centre</h2><div class="cc-metrics">'+metric('Liquid cash',money(f.now))+metric('Daily room · estimate',money(dailyRoom(f)))+metric('Cards + loans',money(debt))+metric('Net worth',money(worth))+'</div><p>Daily room reserves the next 30 days of scheduled outflows and your buffer, capped by the lowest projected cash balance. Unscheduled costs can reduce it.</p>'+button('Reserve buffer',()=>ask('Minimum cash reserve',fee('buffer','Reserve ₹',db.prefs.buffer),v=>commit(d=>d.prefs.buffer=cents(v.buffer))))+button('Explain cash',()=>traceCash(f))+button('Assumptions',adjustAssumptions)+button('Accountant report',reportDialog)+button(horizon+'-day outlook',()=>openPulse('Forecast'))+'</section>'
+ const spotlight='<section class="card wide studio-hero">'+glass+'<small>INDIA · '+today()+'</small><h2>Financial Command Centre</h2><div class="cc-metrics">'+metric('Liquid cash',money(f.now))+metric('Daily room · estimate',money(dailyRoom(f)))+metric('Cards + loans',money(debt))+metric('Net worth',money(worth))+'</div><p>Daily room reserves the next 30 days of scheduled outflows and your buffer, capped by the lowest projected cash balance. Unscheduled costs can reduce it.</p>'+button('+ Quick log',openQuickLog)+button('Reserve buffer',()=>ask('Minimum cash reserve',fee('buffer','Reserve ₹',db.prefs.buffer),v=>commit(d=>d.prefs.buffer=cents(v.buffer))))+button('Explain cash',()=>traceCash(f))+button('Assumptions',adjustAssumptions)+button('Accountant report',reportDialog)+button(horizon+'-day outlook',()=>openPulse('Forecast'))+'</section>'
  const panels={
  Alerts:()=>block('Needs attention · '+notice.length,notice.slice(0,6).map(n=>line(n.label,n.detail,button('Review',n.open))).join('')||'<small>No active reminders</small>',notice.length>6?button('View all',()=>ask('All reminders',notice.map(n=>line(n.label,n.detail,button('Review',()=>{modal.close();n.open()}))).join(''))):''),
  Payments:()=>block('Next scheduled events',f.records.slice(0,6).map(t=>line(t.date+' · '+t.name,money(t.delta))).join(''),button('Schedule',()=>edit('bills'))),
- Spending:()=>block('Where money went · '+month(),top.map(g=>line(g.name,money(g.net))).join(''),button('Merchants',()=>{Object.assign(shop,{scope:'Month',account:'',q:'',key:'',offset:0});period=month();openPulse('Merchants')})),
+ Spending:()=>block('Where money went · '+month(),spendingMixCard(entries)+top.map(g=>line(g.name,money(g.net))).join(''),button('Merchants',()=>{Object.assign(shop,{scope:'Month',account:'',q:'',key:'',offset:0});period=month();openPulse('Merchants')})),
  Wealth:()=>block('Wealth movement',(last?line('Since '+last.date,money(worth-last.total)):'<p>Save a snapshot to start tracking changes.</p>')+line('Assets outside accounts',money(sum(db.assets,x=>x.value)))+line('Next '+horizon+' days · cash change',money(f.final-f.now)),button('Wealth',()=>openPulse('Wealth')))
  }
  const order=db.prefs.ccOrder||Object.keys(panels)
@@ -12760,7 +12801,39 @@ function homeStudio(){
  const explore=document.createElement('button')
  explore.type='button';explore.className='ed-launch';explore.textContent='Offline · Tools ↗'
  explore.onclick=()=>openPulse('Desk');launch.append(explore)
+ const quick=document.createElement('button');quick.type='button';quick.className='btn mc-fast';quick.textContent='+ Quick log';quick.onclick=openQuickLog;launch.append(quick)
  hero.after(launch)
+ // Hosted dashboard only. The existing ledger remains the source of truth.
+ const guide=document.createElement('details')
+ guide.className='card ledger-guide'
+ const last=db.prefs.backupAt
+ guide.innerHTML='<summary>Ledger check & shortcuts</summary><div class="check-grid"></div><p>Cash now uses opening balances and posted movements through today for liquid accounts. Commitments include scheduled outflows over the next 30 days. Unrecorded expenses can change the result.</p><p>Press Ctrl or ⌘ + K to search, Esc to close a dialog. Display has motion and spacing controls.</p><div class="guide-buttons"></div><p><a href="./guide/#restore">Switch versions safely</a> · <a href="./guide/#updates">What’s new</a></p>'
+ const actions=guide.querySelector('.guide-buttons')
+ const list=guide.querySelector('.check-grid')
+ function showProgress(){
+  if(!guide.open||locked)return
+  const c=coverage()
+  list.replaceChildren()
+  const privateMode=document.documentElement.classList.contains('privacy-on')
+  for(const [label,value] of [
+   ['1 · Add account',db.accounts.length?'Added':'To do'],
+   ['2 · Record entries',db.entries.length?'Recorded':'To do'],
+   ['3 · Check statements',c.expected?c.verified+' of '+c.expected+' expected account-months verified over six months ending '+c.months.at(-1):'No statements expected'],
+   ['4 · Back up',last?'Last request '+last+' · verify the file':'No backup request recorded']
+  ]){
+   const item=document.createElement('div'),title=document.createElement('b')
+   title.textContent=label
+   item.append(title,document.createTextNode(privateMode?'••••':value))
+   list.append(item)
+  }
+ }
+ guide.addEventListener('toggle',showProgress)
+ for(const [label,fn] of [['Find a tool',()=>openPalette()],['Statements',()=>{desk='Import';openPulse('Desk')}],['Backup & recovery',()=>{desk='Safety';openPulse('Desk')}],['Display',()=>{desk='Display';openPulse('Desk')}]]) {
+  const item=document.createElement('button')
+  item.type='button';item.className='btn';item.textContent=label;item.onclick=fn;actions.append(item)
+ }
+ launch.after(guide)
+
  if(!db.entries.length&&!db.accounts.length){
  const intro=document.createElement('section')
  intro.className='card first-run'
@@ -13405,10 +13478,110 @@ const options=(list,v)=>list.map(item=>{let [k,n]=Array.isArray(item)?item:[item
 const select=(key,label,list,v)=>`<label>${esc(label)}<select class="inp" name="${key}">${options(list,v)}</select></label>`
 const input=(key,label,v='',type='text',extra='required')=>`<label>${esc(label)}<input class="inp" type="${type}" name="${key}" value="${esc(v)}" ${extra}></label>`
 const num=(k,l,v,min=0)=>input(k,l,v,'number',`required step=".01" min="${min}"`)
-const line=(name,value='',tools='')=>`<div class="fin-row pulse-row"><span>${esc(name)}</span><strong>${esc(value)}</strong>${tools}</div>`
+const line=(name,value='',tools='')=>`<div class="fin-row pulse-row"><span>${esc(name)}</span><strong>${fmtVisualMoney(value)}</strong>${tools}</div>`
 const block=(title,body,tool='',cls='')=>`<section class="card card-lift ${cls}"><header class="sh"><h2>${esc(title)}</h2>${tool}</header>${body||'<small>No records yet</small>'}</section>`
 const bar=(n,d)=>`<progress max="100" value="${d>0?Math.max(0,Math.min(100,n/d*100)):0}"></progress>`
-function report(e){alert(e.message||e)}
+
+function pulseToast(text,kind='info'){
+ const target=document.querySelector('dialog[open]')||document.body
+ let stack=document.getElementById('pulse-toast-stack')
+ if(!stack){stack=document.createElement('div');stack.id='pulse-toast-stack';stack.setAttribute('aria-live','polite')}
+ if(stack.parentElement!==target)target.append(stack)
+ const b=document.createElement('button')
+ b.type='button';b.className='pulse-notice '+kind;b.textContent=String(text)
+ b.title='Dismiss notification';b.onclick=()=>b.remove()
+ stack.append(b)
+ if(stack.children.length>4)stack.firstElementChild.remove()
+ setTimeout(()=>b.remove(),kind==='error'?5500:3800)
+}
+function fmtVisualMoney(v){
+ const s=String(v??'')
+ const match=s.match(/^[−-]\s*(₹[\d,]+(?:\.\d+)?)(.*)$/s)
+ return match?'<span class="mc-negative"><span class="mc-sr">Negative </span>'+esc(match[1])+'</span>'+esc(match[2]):esc(s)
+}
+const fmtVisualKpi=fmtVisualMoney
+function parseQuickLine(raw){
+ const tokens=raw.trim().split(/\s+/)
+ let date=today(),type='Expense',accountKind='',amount,haveDate=false,haveType=false
+ const names=[],kinds={income:'Income',refund:'Refund',invest:'Investment',emi:'Loan payment'}
+ for(const token of tokens){
+  const s=token.toLowerCase()
+  if(/^(today|yesterday|\d{4}-\d\d-\d\d)$/.test(s)){
+   if(haveDate)throw Error('Use one date.')
+   haveDate=true;date=s==='today'?today():s==='yesterday'?isoDay(today(),-1):s
+   if(!validDate(date))throw Error('Check the calendar date.')
+  }else if(Object.hasOwn(kinds,s)){
+   if(haveType)throw Error('Use one transaction type.')
+   type=kinds[s];haveType=true
+  }else if(s==='card'||s==='cash'){
+   if(accountKind)throw Error('Use one account hint.')
+   accountKind=s==='cash'?'Cash':'Credit card'
+  }else if(/^₹?(?:\d+|\d{1,3}(?:,\d{2})*,\d{3})(?:\.\d{1,2})?$/.test(s)){
+   if(amount!==undefined)throw Error('Enter just one amount.')
+   amount=cents(s.replace(/[₹,]/g,''))
+  }else if(/^[₹+\-−]?\d/.test(s)&&!/[a-z]/i.test(s))throw Error('Use a positive amount with up to two decimals.')
+  else names.push(token)
+ }
+ const name=names.join(' ').trim()
+ if(!name||!Number.isSafeInteger(amount)||amount<=0)throw Error('Enter a description and a positive amount.')
+ const category=classifyRecord(name).category
+ const candidates=db.accounts.filter(a=>!accountKind||a.kind===accountKind)
+ return {name,date,amount,type,category,account:candidates.length===1?candidates[0].id:'',accountKind}
+}
+function openQuickLog(){
+ if(!ready||locked||modal.open)return
+ if(!active)openPulse('Ledger')
+ if(!db.accounts.length){edit('accounts');pulseToast('Add an account before logging a transaction.');return}
+ const samples=['Swiggy 450','Uber 320 yesterday','Amazon 1999 card','Salary 95000 income','SIP 10000 invest']
+ ask('Quick log',input('quick','Description, amount and optional hints','','text','required autocomplete="off"')+
+ '<div class="mc-examples">'+samples.map(t=>'<button class="btn" type="button">'+t+'</button>').join('')+'</div>'+
+ '<p>Use today, yesterday or YYYY-MM-DD. Add income, refund, invest or emi, and cash or card.</p><div aria-live="polite" id="quick-preview"></div>'+
+ select('quickAccount','Account',[['','Choose account'],...accList()]),async f=>{
+  const t=parseQuickLine(f.quick)
+  const account=db.accounts.find(a=>a.id===f.quickAccount)
+  if(!account||t.accountKind&&account.kind!==t.accountKind)throw Error('Choose an account matching the hint or remove the hint.')
+  delete t.accountKind;t.account=account.id
+  edit('entries',{},t)
+ },'Review entry')
+ const q=modal.querySelector('[name=quick]'),a=modal.querySelector('[name=quickAccount]'),out=$('#quick-preview')
+ const refresh=()=>{
+  try{
+   const t=parseQuickLine(q.value)
+   if(t.account||!db.accounts.some(ac=>ac.id===a.value&&(!t.accountKind||ac.kind===t.accountKind)))a.value=t.account
+   out.innerHTML=line(t.name,money(t.amount))+line(t.type,t.date)+line('Suggested category',t.category)
+   if(t.accountKind&&!db.accounts.some(ac=>ac.kind===t.accountKind))out.append('No matching account. Remove the hint or add an account first.')
+  }catch(e){out.textContent=e.message}
+ }
+ q.oninput=refresh
+ for(const chip of modal.querySelectorAll('.mc-examples button'))chip.onclick=()=>{q.value=chip.textContent;refresh();q.focus()}
+ q.focus()
+}
+function stepWorkspace(n){
+ const next=n?shift(period,n):month()
+ if(!validDate(next+'-01'))return pulseToast('Month outside the supported range.')
+ period=next;draw()
+}
+function workspaceStepper(){
+ return '<div class="mc-step">'+input('workspaceMonth','Report month',period,'month')+'<div>'+button('‹',()=>stepWorkspace(-1),'mc-prev')+button('Today',()=>stepWorkspace(0))+button('›',()=>stepWorkspace(1),'mc-next')+'</div></div>'+button('+ Quick log',openQuickLog)
+}
+document.addEventListener('keydown',e=>{
+ if(locked||!ready||e.defaultPrevented||modal.open||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable=true]'))return
+ if((e.ctrlKey&&e.shiftKey&&e.code==='KeyL')||(e.altKey&&!e.ctrlKey&&e.code==='KeyN')){e.preventDefault();openQuickLog()}
+ if(active&&page==='Desk'&&e.altKey&&!e.ctrlKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();stepWorkspace(e.key==='ArrowLeft'?-1:1)}
+},true)
+let mixFilter=null
+function spendingMixCard(rows){
+ const totals=new Map()
+ for(const t of rows)if(t.type==='Expense'&&t.date.startsWith(month()))totals.set(t.category,(totals.get(t.category)||0)+t.amount)
+ const total=[...totals.values()].reduce((a,b)=>a+b,0)
+ if(!total)return ''
+ return '<h3>Spending mix · expenses before refunds</h3>'+[...totals].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([label,value])=>{
+ const index=actions.push(()=>{period=month();desk='Search';mixFilter=label;question=label;openPulse('Desk')})-1
+ return '<button class="mc-mix" data-act="'+index+'" type="button"><span>'+esc(label)+'</span><b>'+esc(money(value))+'</b>'+bar(value,total)+'</button>'
+ }).join('')
+}
+
+function report(e){pulseToast(e?.message||e,"error")}
 root.addEventListener('click',async e=>{let b=e.target.closest('[data-act]');if(b)try{await actions[b.dataset.act]()}catch(err){report(err)}})
 function ask(title,body,save,ok='Save',locked=false){
  modal.innerHTML=`<form><header class="modal-hdr"><h2>${esc(title)}</h2>${locked?'':button('Close',()=>modal.close())}</header>${body}<footer>${save?`<button class="btn btn-primary">${esc(ok)}</button>`:''}</footer></form>`
@@ -13460,6 +13633,7 @@ function edit(k,x={},seed={}){
  if(k==='policies'&&x.renewal&&!record.note)record.note=x.renewal
  if(k==='entries'&&!record.source)record.source='Manual'
  await commit(d=>{if(remember){const key=merchantKey(record.name);d.prefs.learned=[...(d.prefs.learned||[]).filter(r=>r.key!==key),{key,category:record.category}]}if(record.reviewIndex!==undefined){d.prefs.review.splice(record.reviewIndex,1);delete record.reviewIndex}if(x.id)d[k][d[k].findIndex(r=>r.id===x.id)]=record;else d[k].push(record)})
+ if(k==='entries'&&!x.id)pulseToast('Entry saved','ok')
  })
  if(['entries','bills'].includes(k)){
  const type=$('dialog [name=type]'),to=$('dialog [name=to]')
@@ -13750,7 +13924,7 @@ function projection(){
 }
 function payoff(l){
  const a=schedule(l),b=schedule(l,l.extra)
- if(!b)return alert('Payment is too small or term exceeds 1,200 months.')
+ if(!b)return pulseToast('Payment is too small or term exceeds 1,200 months.','error')
  ask(l.name,line('Base term',a?a.length+' months':'Payment insufficient')+line('With extra',b.length+' months')+line('Estimated interest saved',a?money(sum(a,x=>x.interest)-sum(b,x=>x.interest)):'—')+'<small>Fixed interest, monthly payments. Payment / principal / interest / balance</small>'+b.map((r,i)=>line('Month '+(i+1),[r.payment,r.payment-r.interest,r.interest,r.p].map(money).join(' / '))).join(''))
 }
 function payLoan(l){
@@ -13799,7 +13973,7 @@ function settings(){
  return reviewPanel()+block('Device',appearanceButtons()+button('Recovery',()=>openPulse('Recovery'))+button(document.documentElement.classList.contains('dark')?'Light theme':'Dark theme',()=>document.getElementById('theme-btn').click())+button('Dashboard',()=>{
  const order=db.prefs.order||['summary','budgets','bills','recent']
  ask('Dashboard order',['summary','budgets','bills','recent'].map(k=>select(k,k,['Hide','1','2','3','4'],order.includes(k)?String(order.indexOf(k)+1):'Hide')).join(''),f=>commit(d=>{d.prefs.order=Object.keys(f).filter(k=>f[k]!=='Hide').sort((a,b)=>f[a]-f[b]);if(!d.prefs.order.length)throw Error('Keep at least one panel')}))
- })+button('Undo last save',()=>{if(!previous)return alert('No previous save');if(confirm('Restore the previous local snapshot?'))return replaceAll(previous)})+'<p>Records live in this browser. Keep backups before moving the file, switching browsers or clearing storage.</p>')+
+ })+button('Undo last save',()=>{if(!previous)return pulseToast('No previous save');if(confirm('Restore the previous local snapshot?'))return replaceAll(previous)})+'<p>Records live in this browser. Keep backups before moving the file, switching browsers or clearing storage.</p>')+
  block('Privacy',button(secret?'Change passphrase':'Enable encrypted lock',()=>ask('Encrypt local records',password(true),f=>commit(()=>{},checked(f))))+'<p>'+(secret?'Locked after five minutes of inactivity.':'Local storage is currently unencrypted.')+' The eye button masks dashboard amounts only. Edit forms and exports show values.</p>'+button('Licenses & privacy',showNotices))+
  block('Full backup',button('Back up everything',backupDialog)+button('Restore',restoreFile))+
  block('Offline storage','<p>Network connections disabled. Use encrypted export to transfer records.</p>',button('Portable HTML',portableExport))
@@ -13820,18 +13994,19 @@ function goDesk(s){desk=s;draw();window.scrollTo(0,0)}
 function workspace(){
  const bar=sections.map(s=>button(s,()=>goDesk(s),s===desk?'primary':'')).join('')
  const labels={Display:'Display & shortcuts',Review:'Financial health',Cards:'Card intelligence',Personal:'Household & documents',Overview:'Rules & confidence',Import:'Statement review',Plan:'Spending plan',Calendar:'Financial calendar',Search:'Search the ledger',Safety:'Data health & portability'}
- const header='<section class="wide ed-head"><div class="ed-heading"><div><small>'+edition.toUpperCase()+' · '+(portableSeed?'PORTABLE COPY':'MC PULSE')+'</small><h2>'+labels[desk]+'</h2></div>'+input('workspaceMonth','Report month',period,'month')+'</div><nav aria-label="Workspace">'+bar+'</nav></section>'
+ const header='<section class="wide ed-head"><div class="ed-heading"><div><small>'+edition.toUpperCase()+' · '+(portableSeed?'PORTABLE COPY':'MC PULSE')+'</small><h2>'+labels[desk]+'</h2></div>'+workspaceStepper()+'</div><nav aria-label="Workspace">'+bar+'</nav></section>'
  const content={Display:displayDesk,Review:reviewFinance,Cards:cardDesk,Personal:personalDesk,Overview:overviewDesk,Import:importDesk,Plan:planDesk,Calendar:calendarDesk,Search:searchDesk,Safety:safetyDesk}
  return header+content[desk]()
 }
 function wireWorkspace(){
+ main.querySelector('.mc-prev')?.setAttribute('aria-label','Previous month');main.querySelector('.mc-next')?.setAttribute('aria-label','Next month')
  if(desk==='Display')liveMeter()
  if(desk==='Import')wireInbox()
  $('#tool-body [name=workspaceMonth]').onchange=e=>{if(validDate(e.target.value+'-01')){period=e.target.value;draw()}}
  if(desk==='Calendar')main.querySelectorAll('[data-cal]').forEach(el=>el.onclick=()=>openDay(el.dataset.cal))
  if(desk==='Search'){
  const form=$('#ed-ask')
- form.onsubmit=e=>{e.preventDefault();question=form.elements.q.value.trim();draw()}
+ form.onsubmit=e=>{e.preventDefault();mixFilter=null;question=form.elements.q.value.trim();draw()}
  }
  
 }
@@ -13942,10 +14117,13 @@ function searchLedger(raw){
 }
 function searchDesk(){
  const examples=['Swiggy last 6 months','Expenses above 5000','Refunds pending','Highest spending month','Total interest paid','Compare January and February','Card payments March']
- const form='<form id="ed-ask">'+input('q','Merchant, category, account, reference or supported question',question,'search','required')+'<button class="btn btn-primary">Find</button></form>'+examples.map(s=>button(s,()=>{question=s;draw()})).join('')
+ const form='<form id="ed-ask">'+input('q','Merchant, category, account, reference or supported question',question,'search','required')+'<button class="btn btn-primary">Find</button></form>'+examples.map(s=>button(s,()=>{mixFilter=null;question=s;draw()})).join('')
  let result=''
  const compare=question.match(/^compare (\w+) (?:and|vs) (\w+)$/i)
- if(compare){
+ if(mixFilter!==null&&mixFilter===question){
+ currentHits=latest(monthRows(period).filter(t=>t.type==='Expense'&&t.category===mixFilter))
+ result=line(period+' · '+currentHits.length+' expenses',money(sum(currentHits,t=>t.amount)),button('Clear filter',()=>{mixFilter=null;question='';draw()}))+transactions(currentHits.slice(0,50))+button('Export category CSV',()=>exportCSV(currentHits))
+ }else if(compare){
  const lookup=s=>['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(s.toLowerCase().slice(0,3))+1
  result=compare.slice(1).map(s=>{
  if(!lookup(s))return '<p>Use month names for this comparison.</p>'
@@ -14735,17 +14913,48 @@ function openPalette(){
  if(native){main.hidden=true;root.hidden=false}
  const choices=[...sections.map(s=>[s,()=>{desk=s;openPulse('Desk')}]),...Object.entries(routes).filter(([k])=>k!=='Desk').map(([k,v])=>[v[1],()=>openPulse(k)]),['Add entry',()=>{openPulse('Ledger');edit('entries')}]]
  function exit(){modal.close();if(native){main.hidden=false;if(!active)root.hidden=true}}
- function launch(fn){exit();fn()}
+ function launch(fn){exit();return fn()}
  const marker=actions.length
- ask('Go to',input('lookup','Page or ledger search','','search','autocomplete="off"')+'<div id="choices"></div>',f=>launch(()=>{desk='Search';question=f.lookup;openPulse('Desk')}),'Search ledger')
+ ask('Go to · ↑↓ + Enter',input('lookup','Page or ledger search','','search','autocomplete="off"')+'<div id="choices"></div>',f=>launch(()=>{desk='Search';mixFilter=null;question=f.lookup;openPulse('Desk')}),'Search ledger')
  const box=$('#choices'),q=modal.querySelector('[name=lookup]')
  const fixed=actions.length
+ const tools=[
+ ['+ Quick log',openQuickLog],
+ ['Add full entry',()=>{openPulse('Ledger');edit('entries')}],
+ ['Import statement',()=>{desk='Import';openPulse('Desk')}],
+ ['Toggle privacy blur',()=>document.getElementById('priv-btn').click()],
+ ['Toggle light / dark mode',()=>document.getElementById('theme-btn').click()],
+ ['Accountant report',()=>{if(!active)openPulse('Centre');reportDialog()}],
+ ['Export filtered CSV',()=>exportCSV(filtered())],
+ ['Portable HTML backup',()=>{if(!active)openPulse('Settings');portableExport()}],
+ ['Back up everything',backupDialog]
+ ]
+ choices.push(...tools)
+ let selected=-1
+ function highlight(i){
+ const list=[...box.querySelectorAll('button')]
+ if(!list.length)return
+ selected=(i+list.length)%list.length
+ list.forEach((b,j)=>{b.classList.toggle('mc-selected',j===selected);b.id='mc-command-'+j})
+ q.setAttribute('aria-activedescendant',list[selected].id)
+ list[selected].scrollIntoView({block:'nearest'})
+ }
+ q.onkeydown=e=>{
+ if(e.isComposing)return
+ if(['ArrowUp','ArrowDown'].includes(e.key)){
+ e.preventDefault();highlight(selected<0?(e.key==='ArrowDown'?0:-1):selected+(e.key==='ArrowDown'?1:-1))
+ }else if(e.key==='Enter'&&!e.shiftKey){
+ const item=box.querySelectorAll('button')[selected<0?0:selected]
+ if(item){e.preventDefault();item.click()}
+ }
+ }
  q.oninput=()=>{
+ selected=-1;q.removeAttribute('aria-activedescendant')
  actions.length=fixed
  box.innerHTML=choices.filter(([label])=>merchantKey(label).includes(merchantKey(q.value))).map(([label,fn])=>button(label,()=>launch(fn))).join('')
  }
  q.oninput();q.focus()
- modal.addEventListener('close',()=>{if(native){main.hidden=false;if(!active)root.hidden=true}if(!active)actions.length=marker},{once:true})
+ modal.addEventListener('close',()=>{if(native){main.hidden=false;if(!active)root.hidden=true}if(!active&&!modal.open)actions.length=marker},{once:true})
 }
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!modal.open){e.preventDefault();openPalette()}

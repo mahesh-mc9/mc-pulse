@@ -118,7 +118,7 @@ function syncCloud(push){
  if(push&&!confirm('Replace remote file at '+url.host+'?'))return
  const r=await fetch(url,{headers,redirect:'error',cache:'no-store',method:push?'PUT':'GET',body:push?JSON.stringify(await seal(db,checked(f))):undefined})
  if(!r.ok)throw Error('Remote server returned '+r.status)
- if(push){modal.close();alert('Snapshot uploaded')}else restore(await r.json())
+ if(push){modal.close();pulseToast('Snapshot uploaded','ok')}else restore(await r.json())
  },push?'Upload':'Download')
 }
 let idle
