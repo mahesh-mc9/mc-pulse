@@ -1,0 +1,20 @@
+{
+  "name": "mc-pulse-online",
+  "private": true,
+  "license": "MIT",
+  "version": "1.0.0",
+  "description": "MC Pulse Online financial dashboard",
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "node serve.cjs",
+    "test": "node tests/run.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "test:finance": "node tests/finance.cjs",
+    "test:seven": "node tests/seven.cjs",
+    "test:quality": "node tests/quality.cjs",
+    "test:performance": "node tests/performance.cjs",
+    "test:periods": "node tests/periods.cjs",
+    "test:release": "node tests/release.cjs",
+    "test:pages": "node tests/pages.cjs"
+  }
+}

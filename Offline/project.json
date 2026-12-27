@@ -1,0 +1,45 @@
+{
+  "edition": "Offline",
+  "output": "MC_Pulse_Offline.html",
+  "port": 4175,
+  "bridge": [
+    "ui/frame.js",
+    "ui/effects.js",
+    "ui/motion.js",
+    "ui/mount.js",
+    "ui/account-card.js",
+    "ui/bridge.js"
+  ],
+  "app": [
+    "src/model.js",
+    "src/control.js",
+    "src/intelligence.js",
+    "src/wealth.js",
+    "src/recovery.js",
+    "src/command.js",
+    "src/merchants.js",
+    "src/unified.js",
+    "src/live.js",
+    "src/adapter.js",
+    "src/storage.js",
+    "src/ui.js",
+    "src/imports.js",
+    "src/views.js",
+    "src/extras.js",
+    "src/local.js",
+    "src/planner.js"
+  ],
+  "features": [
+    "src/workspace.js",
+    "src/planning.js",
+    "src/review.js",
+    "src/vault.js",
+    "src/insights.js",
+    "src/cards.js",
+    "src/inbox.js",
+    "src/experience.js",
+    "src/engine.js",
+    "src/reports.js",
+    "src/boot.js"
+  ]
+}

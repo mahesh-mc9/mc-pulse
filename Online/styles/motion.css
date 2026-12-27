@@ -1,0 +1,43 @@
+/* Keep per-frame values local to the surface, even on long ledgers. */
+@property --pulse-visibility { syntax:"<number>"; inherits:false; initial-value:1 }
+@property --pulse-lift { syntax:"<length>"; inherits:false; initial-value:0px }
+@property --pulse-depth { syntax:"<number>"; inherits:false; initial-value:1 }
+@media screen and (prefers-reduced-motion:no-preference) {
+  body {overflow-y:visible!important;overflow-x:clip!important}
+  html { scroll-padding-block: 92px 86px; }
+  .pulse-motion { transform-origin:50% 50%; animation:none!important;opacity:var(--pulse-visibility,1)!important;translate:0 var(--pulse-lift,0);scale:var(--pulse-depth,1);transition-property:box-shadow,border-color,background-color,transform!important }
+  .pulse-motion.in-frame.pulse-edge {will-change:opacity,translate,scale}
+  .pulse-motion:not(.pulse-edge){translate:none;scale:none}
+  .pulse-motion:has(:focus-visible) { opacity:1!important; translate:none!important;scale:1!important }
+  #app>.stack,#pulse-tools>.stack { animation:none }
+  .pulse-arrive { animation: pulseArrive .42s cubic-bezier(.2,.82,.22,1) both!important }
+  @keyframes pulseArrive {
+    from { opacity:.18;translate:0 10px }
+    to { opacity:1;translate:0 0 }
+  }
+  .topbar-bg::before {
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+    transform-origin:left;background:linear-gradient(90deg,var(--lq-c1),var(--lq-c2));
+    pointer-events:none;transform:scaleX(0);
+  }
+  @supports (animation-timeline:scroll()) {
+    .topbar-bg::before {animation: pulseRead auto linear both;animation-timeline:scroll(root block)}
+    @keyframes pulseRead {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+  .pulse-hero .lq-orb-wrap {animation:pulseFloat 6s ease-in-out infinite}
+  @keyframes pulseFloat {0%,100%{translate:0 0}50%{translate:0 -3px}}
+  .kpi-lq-fill::after,.lq-seg::after {animation:pulseGleam 6.8s cubic-bezier(.35,.03,.28,1) infinite;animation-delay:calc(var(--i,0)*.25s)}
+  @keyframes pulseGleam {0%,22%{transform:translateX(-145%)}55%,100%{transform:translateX(280%)}}
+  .pulse-motion:not(.in-frame) :is(.lq-wave-front,.lq-wave-back,.lq-orb-wrap),
+  .pulse-motion:not(.in-frame) .kpi-lq-fill::after,.pulse-motion:not(.in-frame) .lq-seg::after {animation-play-state:paused}
+  .pulse-tabs .subtab-btn,.fin-chip,.btn,.day-btn{transition:scale .2s ease,transform .24s cubic-bezier(.2,.8,.3,1),color .18s}
+  .pulse-tabs .subtab-btn:active,.fin-chip:active,.btn:active,.day-btn:active {scale:.965}
+}
+@media print,(prefers-reduced-motion:reduce) {
+  .pulse-motion,.pulse-arrive {animation:none!important;opacity:1!important;scale:1!important;translate:none!important}
+  .lq-orb-wrap,.lq-wave-front,.lq-wave-back,.kpi-lq-fill::after,.lq-seg::after{animation:none!important}
+}
+
+.economy :is(.pulse-light,.lq-bub){visibility:hidden}.economy .kpi-lq-fill::after,.economy .lq-seg::after{animation-play-state:paused!important}.economy .pulse-motion{scale:none!important}
+
+.economy :is(.cc-launch,.ph-inset-pill){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

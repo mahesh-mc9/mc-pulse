@@ -1,0 +1,1 @@
+const originalPage='<!DOCTYPE html>\n'+document.documentElement.outerHTML;const portableSeed=JSON.parse(document.getElementById('embedded-vault').textContent);

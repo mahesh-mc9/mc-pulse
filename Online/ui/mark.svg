@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 96 96" fill="none" role="img" aria-label="MC Pulse">
+ <defs>
+  <linearGradient id="mcOcean" x1=".18" y1="0" x2=".81" y2="1"><stop stop-color="#35889b"/><stop offset=".38" stop-color="#133e5b"/><stop offset=".78" stop-color="#091e3a"/><stop offset="1" stop-color="#21506a"/></linearGradient>
+  <linearGradient id="mcPearl" x2=".18" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#c3ffff"/><stop offset="1" stop-color="#52ccf4"/></linearGradient>
+  <linearGradient id="mcJade" x1=".9" y1="0" x2=".1" y2=".85"><stop stop-color="#b3fff1"/><stop offset=".52" stop-color="#44eed4"/><stop offset="1" stop-color="#0a99ac"/></linearGradient>
+  <linearGradient id="mcEdge" x1=".2" x2=".8" y2="1"><stop stop-color="white" stop-opacity=".94"/><stop offset=".52" stop-color="white" stop-opacity=".08"/><stop offset="1" stop-color="#81e4ff" stop-opacity=".78"/></linearGradient>
+  <path id="mcTile" d="M48 2C12 2 2 12 2 48S12 94 48 94 94 84 94 48 84 2 48 2Z"/>
+  <path id="mcM" d="M17 65 24 32Q25 27 28 32L39 54 50 31Q52 27 53 32L60 65"/>
+  <path id="mcC" d="M78 32C68 25 56 31 52 42C45 60 61 76 78 64"/>
+ </defs>
+ <use href="#mcTile" fill="url(#mcOcean)" stroke="url(#mcEdge)" stroke-width="2.4"/>
+ <path d="M7 44C8 11 19 7 48 7S86 15 88 32C61 17 34 59 7 44Z" fill="url(#mcEdge)" opacity=".22"/>
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(0 3)" stroke="#061124" stroke-width="11" opacity=".66"><use href="#mcM"/><use href="#mcC"/></g>
+  <use href="#mcM" stroke="url(#mcPearl)" stroke-width="8.5"/>
+  <use href="#mcC" stroke="#0b3652" stroke-width="13"/>
+  <use href="#mcC" stroke="url(#mcJade)" stroke-width="8.5"/>
+  <use href="#mcC" stroke="url(#mcEdge)" stroke-width="2" transform="translate(-1 -2)"/>
+  <path d="M11 27Q13 11 36 10" stroke="white" stroke-opacity=".48" stroke-width="2.2"/>
+ </g>
+</svg>

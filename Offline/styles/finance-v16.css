@@ -1,0 +1,45 @@
+
+/* === MC PULSE v16: HEALTH SCORE, PROJECTION, VAULT, REPORT & AUTO-TAG === */
+.hs-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 8px;
+}
+.hs-pillars {
+  flex: 1;
+  min-width: 220px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .hs-pillars { grid-template-columns: 1fr; }
+}
+.hs-mini {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+html.dark .hs-mini {
+  background: rgba(15, 23, 42, 0.56);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+.vault-chk {
+  width: 22px; height: 22px;
+  border-radius: 7px;
+  border: 2px solid rgba(15, 23, 42, 0.22);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 12px; font-weight: 800; flex-shrink: 0;
+  background: transparent; color: #fff;
+}
+html.dark .vault-chk { border-color: rgba(255, 255, 255, 0.28); }
+.vault-chk.done { background: #10b981; border-color: #10b981; }
+
+@media print {
+  .topbar-bg, .mob-bottom-nav, .subbar, #toast, .sh-link, button { display: none !important; }
+  body { background: #ffffff !important; color: #0f172a !important; }
+  .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+}

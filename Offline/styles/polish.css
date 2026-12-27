@@ -1,0 +1,45 @@
+@media screen and (prefers-reduced-motion:no-preference) {
+  :root[data-pulse-route] {--enter-x:24px;--leave-x:-13px}
+  :root[data-pulse-route=previous] {--enter-x:-24px;--leave-x:13px}
+  :root[data-pulse-route] .topbar-bg {view-transition-name:pulse-chrome}
+  :root[data-pulse-route] .mob-bottom-nav {view-transition-name:pulse-dock}
+  :root[data-pulse-route]::view-transition {pointer-events:none}
+  :root[data-pulse-route]::view-transition-group(*) {animation-duration:340ms;animation-timing-function:cubic-bezier(.21,.78,.19,1)}
+  :root[data-pulse-route]::view-transition-old(root) {animation:pulseDepart 210ms cubic-bezier(.33,0,.65,1) both}
+  :root[data-pulse-route]::view-transition-new(root) {animation:pulseEnter 340ms cubic-bezier(.19,.85,.23,1) both}
+  :root[data-pulse-route]::view-transition-old(pulse-dock),:root[data-pulse-route]::view-transition-old(pulse-chrome) {animation:none;opacity:0}
+  :root[data-pulse-route]::view-transition-new(pulse-dock),:root[data-pulse-route]::view-transition-new(pulse-chrome) {animation:none;mix-blend-mode:normal}
+  @keyframes pulseDepart {to {opacity:0;translate:var(--leave-x) 0;scale:.994}}
+  @keyframes pulseEnter {from {opacity:0;translate:var(--enter-x) 0;scale:.993}to{opacity:1;translate:0 0;scale:1}}
+  .pulse-motion {animation-timing-function:cubic-bezier(.32,.02,.38,1)}
+  .pulse-motion:is(.kpi,.vc,.inst-bar) {animation-timing-function:cubic-bezier(.24,.05,.32,1)}
+  .pulse-motion:nth-child(even){--lift:21px;--recede:-12px}
+  .pulse-motion:nth-child(odd){--lift:29px;--recede:-18px}
+  .pulse-fluid {transform-box:view-box;transform-origin:46px 46px}
+  .pulse-motion:not(.in-frame) .lq-bub {animation-play-state:paused}
+  .pulse-hero .lq-orb-svg {overflow:visible}
+  @supports (animation-timeline:view()) {
+    .pulse-hero .lq-orb-svg {animation:orbDepth auto linear both;animation-timeline:view(block var(--pulse-top) var(--pulse-bottom))}
+    .pulse-hero .ph-prism-rim {animation:prismDepth auto linear both;animation-timeline:view(block var(--pulse-top) var(--pulse-bottom))}
+    @keyframes orbDepth {0%{translate:0 7px} 55%{translate:0 0} 100%{translate:0 -7px}}
+    @keyframes prismDepth {from{translate:-5% 0;scale:1.14}to{translate:5% 0;scale:1.14}}
+  }
+  .pulse-light {position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden;z-index:1;contain:strict;animation:lightUp .2s ease both}
+  .pulse-light i {display:block;width:310px;height:310px;background:radial-gradient(closest-side,#ffffff29,#ffffff09 61%,transparent);will-change:transform}
+  html:not(.dark) .pulse-light i {background:radial-gradient(closest-side,color-mix(in srgb,var(--lq-c1) 8%,transparent),transparent)}
+  @keyframes lightUp{from{opacity:0}to{opacity:1}}
+  :where(.card,.pulse-hero,.vc,.fin-tile,.pulse-row,.inst-bar):has(>.pulse-light){position:relative}
+  
+  #app .cf-bar {transform-box:fill-box;transform-origin:center bottom;transform:none;animation:none}
+  #app .ring-sweep{animation:none;stroke-dashoffset:var(--off)}
+  .pulse-motion :is(.kpi-val,.ph-num){font-variant-numeric:tabular-nums}
+  .modal-bg .modal {transition:transform .39s cubic-bezier(.2,1.15,.28,1),opacity .2s ease}
+  .p2p-btn .sw-knob {transition:transform .36s cubic-bezier(.22,1.46,.38,1)}
+  #pulse-tools dialog[open] {animation:sheetSpring .36s cubic-bezier(.21,1.15,.32,1) both}
+  @keyframes sheetSpring {from{opacity:.2;translate:0 16px;scale:.982}to{opacity:1;translate:0 0;scale:1}}
+}
+@media print,(prefers-reduced-motion:reduce) {
+  .pulse-light {display:none!important}
+  .pulse-fluid,.pulse-fluid g,.lq-bub,.pulse-motion * {animation:none!important;transition:none!important}
+  #app .ring-sweep{stroke-dashoffset:var(--off)}
+}

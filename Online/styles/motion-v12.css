@@ -1,0 +1,99 @@
+
+/* === MC PULSE v12: ZERO-LAG NATIVE iOS SCROLL + CRISP TOPBAR + SMOOTH CARD UNFOLD === */
+
+/* 1. Restore clean native document scrolling (fixes clipped homepage start & iframe scroll bugs) */
+html, body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+body {
+  display: block !important;
+}
+
+.shell {
+  overflow: visible !important;
+  perspective: none !important;
+  transform-style: flat !important;
+  scroll-snap-type: none !important;
+}
+
+/* 2. Crisp, Clean Top Bar (zero foggy haze, zero heavy GPU blur) */
+.topbar-bg {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 65 !important;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 18px) !important;
+  background: rgba(246, 250, 255, 0.94) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.07) !important;
+}
+.topbar-bg::after {
+  display: none !important;
+  content: none !important;
+}
+html.dark .topbar-bg {
+  background: rgba(9, 14, 26, 0.94) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* 3. Mobile 60fps GPU Optimization: eliminate nested backdrop-filter lag while keeping Liquid Glass aesthetics */
+@media (max-width: 860px) {
+  .shell {
+    padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .card, .pulse-hero.ph-liquid, .inst-bar, .kpi {
+    }
+  /* Remove redundant nested GPU blurs inside cards (major source of iPhone scroll lag) */
+  .ph-mini, .pill, .pills, .p2p-btn, .qchip, .hmap-cell, .bgt-row, .emi-item, .tx-row, .icon-btn, .nav-btn, .dt-btn {
+    }
+  .mob-bottom-inner {
+    }
+  /* Keep ambient mesh lightweight on mobile */
+  .ambient-mesh .am-orb {
+    animation: none !important;
+    filter: none;
+  }
+}
+
+/* 4. Butter-Smooth One-Shot Card Open/Unfold Animation (pure CSS, zero per-frame JS) */
+.mc-unfold-pending {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.975);
+}
+.mc-unfold-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* 5. Remove top-screen blurry radial blobs (#ambient-mesh orbs & body::before top glow) */
+.ambient-mesh, #ambient-mesh, body::before {
+  display: none !important;
+  background: none !important;
+}
+body {
+  background: #edf2f7 !important;
+}
+html.dark body {
+  background: #070c16 !important;
+}
+
+
+@media (min-width: 861px) {
+  .topbar-bg { padding-top: 0 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-unfold-pending, .mc-unfold-open {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

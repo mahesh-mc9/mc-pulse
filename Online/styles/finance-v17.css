@@ -1,0 +1,29 @@
+
+/* === MC PULSE v17: FEATURES 16-20 === */
+.yr-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (max-width: 560px) {
+  .yr-grid-12 { grid-template-columns: repeat(3, 1fr); gap: 7px; }
+}
+.yr-cell {
+  padding: 9px 8px;
+  border-radius: 13px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  transition: transform 0.16s ease;
+}
+.yr-cell:active { transform: scale(0.97); }
+.yr-cell.pos { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.28); }
+.yr-cell.neg { background: rgba(239, 68, 68, 0.11); border-color: rgba(239, 68, 68, 0.26); }
+.yr-cell.nil { background: rgba(148, 163, 184, 0.10); }
+html.dark .yr-cell.pos { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.28); }
+html.dark .yr-cell.neg { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.28); }
+html.dark .yr-cell.nil { background: rgba(30, 41, 59, 0.55); border-color: rgba(255, 255, 255, 0.08); }
+.yr-m { font-size: 10.5px; font-weight: 800; color: var(--muted-foreground); }
+.yr-n { font-size: 12.5px; font-weight: 800; margin-top: 2px; }
+.yr-s { font-size: 9.5px; color: var(--muted-foreground); margin-top: 1px; }

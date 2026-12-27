@@ -1,0 +1,51 @@
+
+/* === MC PULSE ZERO-LAG DESKTOP & MOBILE ENGINE === */
+/* Zero backdrop-filter GPU readbacks, zero ambient blur orbs, zero scroll pop-in jerk */
+.am-orb {
+  display: none !important;
+}
+.mc-unfold-pending, .mc-unfold-open {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+html:not(.dark) .topbar-bg,
+html:not(.dark) .topbar {
+  background: rgba(246, 250, 254, 0.96) !important;
+}
+html.dark .topbar-bg,
+html.dark .topbar {
+  background: rgba(11, 18, 28, 0.96) !important;
+}
+html:not(.dark) .card,
+html:not(.dark) .kpi,
+html:not(.dark) .inst-bar,
+html:not(.dark) .alloc-card,
+html:not(.dark) .tx-filters,
+html:not(.dark) .sync-bar,
+html:not(.dark) .modal,
+html:not(.dark) .wrap-card {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+html.dark .card,
+html.dark .kpi,
+html.dark .inst-bar,
+html.dark .alloc-card,
+html.dark .tx-filters,
+html.dark .sync-bar,
+html.dark .modal,
+html.dark .wrap-card {
+  background-color: rgba(17, 27, 38, 0.95) !important;
+}
+html:not(.dark) .mob-bottom-nav,
+html:not(.dark) .mob-bottom-inner {
+  background: rgba(255, 255, 255, 0.96) !important;
+}
+html.dark .mob-bottom-nav,
+html.dark .mob-bottom-inner {
+  background: rgba(15, 24, 36, 0.96) !important;
+}
+/* Avoid expensive box-shadow repaint animations on hover; use GPU-only transform */
+.card, .kpi, .m-card, .txm-row, .emi-item, .gl-card, .wl-row {
+  contain: layout style;
+}

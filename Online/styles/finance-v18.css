@@ -1,0 +1,77 @@
+
+/* === MC PULSE v18: SUB-TABS & FEATURES 21-25 === */
+.subtab-bar {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.10);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html.dark .subtab-bar {
+  background: rgba(20, 30, 50, 0.78);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.subtab-btn {
+  flex: 1;
+  white-space: nowrap;
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.subtab-btn.on {
+  background: linear-gradient(135deg, #0d9488, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -4px rgba(13, 148, 136, 0.45);
+}
+.port-bar {
+  display: flex;
+  height: 11px;
+  width: 100%;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.18);
+  margin: 10px 0 8px;
+}
+.cap-alert-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  font-size: 12px;
+}
+html.dark .cap-alert-strip {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.30);
+}
+/* Ensure Planner grids never overflow or overlap on mobile */
+@media (max-width: 820px) {
+  .pl-grid, .pl-grid-2, .pl-goal-out, .pl-goal-inputs {
+    grid-template-columns: 1fr !important;
+  }
+  .alloc-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px 8px !important;
+  }
+  .alloc-bar {
+    width: 100% !important;
+    flex-basis: 100% !important;
+  }
+}
