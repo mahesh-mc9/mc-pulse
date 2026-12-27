@@ -35,7 +35,7 @@ async function test(){
    // Fixed width via a same-origin test frame, independent of browser window minimum.
    if(page)await page.goto(base+url)
    else{
-    await wd('/url',{url:base+'guide/'})
+    await wd('/url',{url:base+'/guide/'})
     await wd('/execute/sync',{script:"document.body.innerHTML='<iframe style=border:0;width:'+arguments[0]+'px;height:880px src='+arguments[1]+'></iframe>';document.body.style='margin:0;text-align:left'",args:[width,base+url]})
    }
    await wait(1450)
@@ -60,3 +60,4 @@ async function test(){
  }finally{await browser?.close();driver?.kill()}
 }
 server.listen(0,'127.0.0.1',()=>test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close()))
+
