@@ -2,8 +2,7 @@
 
 <img src="docs/cover.svg" width="100%" alt="MC Pulse • Personal finance, on your terms" />
 
-[![Download Offline](https://img.shields.io/badge/Download-Offline_HTML-087C71?style=for-the-badge)](https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Offline.html)
-[![Download Online](https://img.shields.io/badge/Download-Online_HTML-255EAB?style=for-the-badge)](https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Online.html)
+<a href="https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Offline.html"><img width="47%" alt="Download Offline HTML" src="docs/Offline.svg"></a> &nbsp; <a href="https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Online.html"><img width="47%" alt="Download Online HTML" src="docs/Online.svg"></a>
 
 [Complete source ZIP](https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_GitHub.zip) · [All releases](https://github.com/mahesh-mc9/mc-pulse/releases) · [Original web app](https://mahesh-mc9.github.io/mc-pulse/)
 
@@ -23,15 +22,17 @@ Follow money across bank accounts, cards, bills and investments from one dashboa
 
 | Choose your edition | Standalone file | Source and guide |
 | :--- | :--- | :--- |
-| **Offline** · Local tools with no external connections | [MC_Pulse_Offline.html](Offline/MC_Pulse_Offline.html) | [Offline project](Offline/README.md) |
-| **Online** · The same local tools plus optional AI, quotes and encrypted WebDAV sync | [MC_Pulse_Online.html](Online/MC_Pulse_Online.html) | [Online project](Online/README.md) |
+| **Offline** · Local tools with no external connections | [MC_Pulse_Offline.html](https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Offline.html) | [Offline project](Offline/README.md) |
+| **Online** · The same local tools plus optional AI, quotes and encrypted WebDAV sync | [MC_Pulse_Online.html](https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Online.html) | [Online project](Online/README.md) |
 
 > [!TIP]
-> **Start with Offline** for statement imports, spending analysis and planning. Choose Online if you want to connect your own services. The editions keep separate ledgers. Installing both is optional.
+> **Start with Offline** for statement imports, spending analysis and planning. Choose Online if you want to connect your own services. The editions keep separate ledgers. The original web app also stores data separately. Back up your ledger before switching files or browsers.
 
 [What changed](docs/RELEASE.md) &nbsp; · &nbsp; [Release, licensing and integrations](docs/PUBLISHING.md)
 
 ## Get started
+
+**Download → Open → Add an account → Review entries → Back up**
 
 1. **Download one HTML.** Use a download button above. Keep the file in a stable folder. Double-click it in a recent desktop browser with local storage enabled. Microsoft Edge on Windows is the tested configuration.
 2. **Create an account.** Choose **Add an account**, give it a nickname and enter the opening balance immediately before the first transaction you plan to record. Use the last four digits to distinguish similar cards. Keep full account numbers, PINs and CVVs out of names and notes.
@@ -91,6 +92,12 @@ The selected year stays fixed across Home, Breakdown and Transactions. Choose **
 **Before upgrading**, use the old file to export a full encrypted backup. Verify it and save a copy of the old HTML separately. If using incremental storage, switch to full saves first. Close other tabs. Open the new HTML using the same browser profile and path. Check account and entry counts, the last recorded date and closing balances. If storage appears empty, use **Tools → Safety → Review backup** before any restore. A full restore replaces the current ledger. Keep both versions and independent backups until the new ledger reconciles. To roll back, preserve a fresh export, then use the older HTML with its matching pre-upgrade backup in a separate browser profile. Avoid writing into the current ledger from two versions.
 
 ## Make it yours
+
+| 🟢 Crystal · Daily Pulse | ⚫ Graphite · Command Centre | 🟣 Aurora · Merchants |
+| :---: | :---: | :---: |
+| ![Daily outflow](docs/Crystal.png) | ![Cash and upcoming payments](docs/Graphite.png) | ![Purchases and refunds](docs/Aurora.png) |
+
+*Fictional records shown at phone width. Each appearance supports both light and dark mode.*
 
 Choose **Crystal**, **Graphite** or **Aurora** on Home. Use the theme button to switch brightness and the hero swatches to change the accent. **Tools → Display → Display options** controls spacing and motion.
 
