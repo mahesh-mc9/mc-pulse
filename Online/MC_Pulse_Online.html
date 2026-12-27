@@ -4770,7 +4770,7 @@ html:root[data-accent] body :is(.topbar-bg,.mob-bottom-nav){
 }
 html:root[data-accent] body :is(.topbar,.mob-bottom-inner){background:transparent!important}
 html:root[data-accent] body :is(#app,#pulse-tools) :is(.card,.card.kpi,.inst-bar,.alloc-card,.tx-filters,.sync-bar){
- background:linear-gradient(145deg,#fff1,transparent 40%),linear-gradient(164deg,var(--pearl),color-mix(in srgb,var(--base) 86%,transparent))!important;
+ background:var(--mc-finish,linear-gradient(145deg,#fff1,transparent 40%),linear-gradient(164deg,var(--pearl),color-mix(in srgb,var(--base) 86%,transparent)))!important;background-size:100% 100%!important;
  border:1px solid var(--line)!important;box-shadow:var(--lens)!important;min-width:0
 }
 html:root[data-accent][data-look] body #app .pulse-hero.ph-liquid{
@@ -11364,7 +11364,7 @@ function runFrame(now){
  samples.push(dt)
  if(samples.length>180)samples.shift()
  if(dt>26)motionStats.slow++
- if(motionStats.mode==='auto'&&samples.length>=16&&samples.slice(-16).filter(n=>n>26).length>=5){
+ if(motionStats.mode==='auto'&&samples.length>=8&&!motionPreference.matches&&(samples.slice(-8).filter(n=>n>26).length>=(constrained?3:5)||samples.slice(-5).filter(n=>n>48).length>=2)){
  setSavings(true)
  clearTimeout(qualityTimer)
  qualityTimer=setTimeout(()=>{if(motionStats.mode==='auto')setSavings(false)},4000)
@@ -11375,11 +11375,47 @@ function runFrame(now){
  if(!tasks.size)lastFrame=0
  if(tasks.size&&!frameId)frameId=requestAnimationFrame(runFrame)
 }
+// Reuse a single glass finish per palette. No bitmap uploads or ledger content.
+const finishes=new Map()
+const constrained=(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4)
+let paletteKey='',finishJob
+function warmFinish(){
+ const html=document.documentElement
+ const key=[html.dataset.look,html.dataset.accent,html.classList.contains('dark'),html.classList.contains('pulse-soft')].join('/')
+ if(key===paletteKey)return
+ paletteKey=key
+ if(finishJob)clearTimeout(finishJob)
+ const apply=surface=>html.style.setProperty('--mc-finish',surface)
+ if(finishes.has(key)){apply(finishes.get(key));return}
+ html.style.removeProperty('--mc-finish')
+ const prepare=()=>{
+ if(key!==paletteKey||document.hidden)return
+ if(performance.now()-scrolled<200){finishJob=setTimeout(prepare,250);return}
+ try{
+ const style=getComputedStyle(html),base=style.getPropertyValue('--base').trim(),pearl=style.getPropertyValue('--pearl').trim()
+ if(!/^#[\da-f]{6}$/i.test(base)||!/^#[\da-f]{8}$/i.test(pearl))return
+ // Composite the rim light into the first stop, once per palette. This leaves
+ // one native gradient for the browser to rasterize at the exact card size.
+ const rgba=pearl.slice(1).match(/../g).map(v=>parseInt(v,16))
+ const shine=1/15,alpha=shine+(1-shine)*rgba[3]/255
+ const tint=rgba.slice(0,3).map(v=>Math.round(v+(255-v)*shine/alpha))
+ const high='rgba('+tint.join(',')+','+alpha.toFixed(4)+')'
+ const surface='linear-gradient(164deg,'+high+','+pearl+' 40%,'+base+'db)'
+ if(finishes.size>=6)finishes.delete(finishes.keys().next().value)
+ finishes.set(key,surface);apply(surface)
+ }catch{/* Keep the original layered CSS if colors are unavailable. */}
+ }
+ if(window.requestIdleCallback)requestIdleCallback(prepare)
+ else finishJob=setTimeout(prepare,240)
+}
+new MutationObserver(warmFinish).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-look','data-accent']})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!finishes.has(paletteKey)){paletteKey='';warmFinish()}})
 function setSavings(on){
  motionStats.saving=on
  document.documentElement.classList.toggle('economy',on)
 }
 function tuneMotion(){
+ warmFinish()
  motionStats.mode=db.prefs.motionMode||'auto'
  if(motionStats.mode!=='auto'){clearTimeout(qualityTimer);qualityTimer=0}
  const mode=motionStats.mode
@@ -11388,8 +11424,39 @@ function tuneMotion(){
  document.documentElement.classList.toggle('dense',db.prefs.density==='Compact')
 }
 let refreshDay,priorHome,priorVersion=-1,finishTotals
+// Detached, ready-to-insert chart layers prepared between interactions.
+const preparedCharts=new WeakMap()
+// Identity pairs only. Neither side keeps evicted dates alive.
+const changes=new WeakMap()
+function diffAttributes(a,b){
+ const edits=[]
+ for(const attr of a.attributes)if(!b.hasAttribute(attr.name))edits.push([attr.name,null])
+ for(const attr of b.attributes)if(a.getAttribute(attr.name)!==attr.value)edits.push([attr.name,attr.value])
+ return edits
+}
+function planChart(a,b,idle){
+ if(idle.timeRemaining()<1||!a||!b||a.nodeName!==b.nodeName||a.nodeType!==1)return
+ const equal=a.isEqualNode(b)
+ let pairs=changes.get(b)
+ if(!pairs)changes.set(b,pairs=new WeakMap())
+ pairs.set(a,{equal,edits:equal?null:diffAttributes(a,b)})
+ if(equal||a.childNodes.length!==b.childNodes.length)return
+ for(let i=0;i<a.childNodes.length&&idle.timeRemaining()>1;i++)planChart(a.childNodes[i],b.childNodes[i],idle)
+}
+function stageCharts(stack){
+ for(const el of stack.querySelectorAll('.bento-main > .card')){
+ if(el.querySelector('.flow-window'))continue
+ preparedCharts.set(el,document.importNode(el,true))
+ }
+}
+function fresh(el){
+ const staged=preparedCharts.get(el)
+ if(!staged)return el.cloneNode(true)
+ preparedCharts.delete(el)
+ return staged
+}
 const views=new Map()
-addEventListener('resize',()=>views.clear())
+addEventListener('resize',()=>{generation++;clearTimeout(warmTimer);views.clear()})
 let scope='',warmTimer,navDelta=-1,generation=0,scrolled=-Infinity
 addEventListener('scroll',()=>{scrolled=performance.now()},{passive:true})
 function dateKey(){return S.period==='DAY'?S.day:S.month}
@@ -11406,10 +11473,11 @@ function prepareHome(render){
 }
 function remember(date,stack){
  views.delete(date);views.set(date,stack)
- if(views.size>7)views.delete(views.keys().next().value)
+ if(views.size>(constrained?4:7))views.delete(views.keys().next().value)
  return stack
 }
 function clearFrames(){
+ generation++
  clearTimeout(warmTimer);views.clear();scope='';priorHome=null
 }
 window.pulseMarkup=render=>{
@@ -11422,13 +11490,25 @@ window.pulseMarkup=render=>{
  clearTimeout(warmTimer)
  // Speculation is synchronous inside an idle slice. No ledger or preference writes.
  const token=++generation
- if(window.requestIdleCallback&&motionStats.mode!=='quiet'&&TXNS.length){
- const work=[navDelta,-navDelta].map(delta=>adjacent(key,delta))
+ if(motionStats.mode!=='quiet'&&TXNS.length){
+ const work=(constrained?[navDelta]:[navDelta,-navDelta]).map(delta=>adjacent(key,delta))
  let pending,attempts=0
- const next=()=>requestIdleCallback(idle=>{
+ // Browsers without idle callbacks get one short, input-aware slice at a time.
+ const idleRun=window.requestIdleCallback?.bind(window)||((job)=>setTimeout(()=>{
+ const deadline=performance.now()+7
+ job({timeRemaining:()=>Math.max(0,deadline-performance.now())})
+ },60))
+ const next=()=>idleRun(idle=>{
  if(token!==generation||document.hidden||locked||active||S.tab!=='home'||key!==dateKey()||signature!==scope||performance.now()-scrolled<180)return
- if(idle.timeRemaining()<5){if(++attempts<6)warmTimer=setTimeout(next,12);return}
- if(pending){remember(pending.date,prepareHome(()=>pending.html));pending=null}
+ if(navigator.scheduling?.isInputPending?.()||idle.timeRemaining()<5){if(++attempts<6)warmTimer=setTimeout(next,12);return}
+ if(pending){
+ const stack=remember(pending.date,prepareHome(()=>pending.html))
+ if(idle.timeRemaining()>3){
+ stageCharts(stack)
+ planChart(priorHome?.stack.querySelector('.flow-window'),stack.querySelector('.flow-window'),idle)
+ }
+ pending=null
+ }
  else{
  const date=work.shift()
  if(!views.has(date)){
@@ -11445,14 +11525,30 @@ window.pulseMarkup=render=>{
 }
 // Compare detached snapshots so runtime classes, highlights and event listeners survive.
 function patchPulse(el,before,after){
- if(before.isEqualNode(after))return
+ const plan=changes.get(after)?.get(before)
+ if(plan?.equal??before.isEqualNode(after))return
  if(el.nodeName!==after.nodeName||el.nodeName!==before.nodeName){
  el.replaceWith(after.cloneNode(true));return
  }
  if(el.nodeType!==1){el.nodeValue=after.nodeValue;return}
- for(const a of before.attributes)if(!after.hasAttribute(a.name))el.removeAttribute(a.name)
- for(const a of after.attributes)if(a.value!==before.getAttribute(a.name))el.setAttribute(a.name,a.value)
- if(el.matches('.cf-group')){el.replaceChildren(...[...after.childNodes].map(n=>n.cloneNode(true)));return}
+ for(const [name,value] of plan?.edits??diffAttributes(before,after)){
+ if(value===null)el.removeAttribute(name)
+ else el.setAttribute(name,value)
+ }
+ // Daily bars keep their rail, focus and event handlers. Patch only changed geometry.
+ if(el.matches('.flow-window .cf-group')&&el.childNodes.length!==after.childNodes.length){
+ const rail=el.firstElementChild
+ if(rail&&after.firstElementChild&&before.firstElementChild){
+ patchPulse(rail,before.firstElementChild,after.firstElementChild)
+ while(rail.nextSibling)rail.nextSibling.remove()
+ for(let n=after.firstElementChild.nextSibling;n;n=n.nextSibling)el.append(n.cloneNode(true))
+ return
+ }
+ }
+ // Donut listeners capture the displayed totals and must follow a new snapshot.
+ if(after.parentElement?.classList.contains('bento-main')&&!after.querySelector('.flow-window')){
+ el.replaceWith(fresh(after));return
+ }
  if(el.matches('input,select')){el.value=after.value;return}
  const live=[...el.childNodes].filter(n=>!n.matches?.('.pulse-light,.pulse-tone'))
  const prev=before.childNodes,list=after.childNodes
@@ -11480,7 +11576,7 @@ window.paintDashboard=(host,markup,day)=>{
  const el=live[j]
  if(!el){old.append(next.cloneNode(true));return}
  if(last[j].isEqualNode(next))return
- if(j===i||el.matches('.kpi-grid')||el.querySelector('.flow-window')&&next.querySelector('.flow-window')){
+ if(j===i||el.matches('.kpi-grid')||['alloc-card','split-grid','nudge-pill'].some(c=>el.classList.contains(c)&&next.classList.contains(c))||el.querySelector('.flow-window')&&next.querySelector('.flow-window')){
  patchPulse(el,last[j],next)
  }else el.replaceWith(next.cloneNode(true))
  })
@@ -11720,6 +11816,9 @@ function installPolish(){
  seen.set(id,value)
  if(!prev&&selector==='.cf-bar'&&visibleChart(node))node.dataset.enter=String(Math.min(i,10)*18)
  if(!enabled||!prev||prev===value)return
+ // Hidden charts already hold their final values. Avoid starting invisible animations.
+ const panel=node.closest('.pulse-motion')
+ if(panel&&!panel.classList.contains('in-frame'))return
  if(selector==='.d-arc'||selector==='.ring-sweep'){
  glide(node,[{[attr]:prev},{[attr]:value}],520)
  }else{

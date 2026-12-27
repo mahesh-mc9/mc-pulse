@@ -206,6 +206,9 @@ function installPolish(){
  seen.set(id,value)
  if(!prev&&selector==='.cf-bar'&&visibleChart(node))node.dataset.enter=String(Math.min(i,10)*18)
  if(!enabled||!prev||prev===value)return
+ // Hidden charts already hold their final values. Avoid starting invisible animations.
+ const panel=node.closest('.pulse-motion')
+ if(panel&&!panel.classList.contains('in-frame'))return
  if(selector==='.d-arc'||selector==='.ring-sweep'){
  glide(node,[{[attr]:prev},{[attr]:value}],520)
  }else{

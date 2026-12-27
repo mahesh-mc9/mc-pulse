@@ -29,7 +29,7 @@ html:root[data-accent] body :is(.topbar-bg,.mob-bottom-nav){
 }
 html:root[data-accent] body :is(.topbar,.mob-bottom-inner){background:transparent!important}
 html:root[data-accent] body :is(#app,#pulse-tools) :is(.card,.card.kpi,.inst-bar,.alloc-card,.tx-filters,.sync-bar){
- background:linear-gradient(145deg,#fff1,transparent 40%),linear-gradient(164deg,var(--pearl),color-mix(in srgb,var(--base) 86%,transparent))!important;
+ background:var(--mc-finish,linear-gradient(145deg,#fff1,transparent 40%),linear-gradient(164deg,var(--pearl),color-mix(in srgb,var(--base) 86%,transparent)))!important;background-size:100% 100%!important;
  border:1px solid var(--line)!important;box-shadow:var(--lens)!important;min-width:0
 }
 html:root[data-accent][data-look] body #app .pulse-hero.ph-liquid{

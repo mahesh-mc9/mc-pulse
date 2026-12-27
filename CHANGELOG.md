@@ -1,5 +1,11 @@
 # MC Pulse changes
 
+## [v1.1.2](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.1.2)
+- Cache the glass finish per appearance and prepare adjacent charts between interactions.
+- Preserve daily chart rails, update changed values in place and skip offscreen graph animations.
+- Reduce speculative work on devices reporting limited memory or CPU capacity. Keep manual motion preferences.
+- Add touch regression checks at 360 and 390 CSS pixels. Physical Android and iOS validation remains open.
+
 ## [v1.1.1](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.1.1)
 - Find the searchable User guide in Transactions → Settings or Ctrl+K. Settings replaces the old Advanced tools label.
 - Reuse shared layout measurements and prepare nearby panels earlier while scrolling. Keep liquid motion and glass surfaces.

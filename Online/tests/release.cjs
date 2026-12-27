@@ -21,5 +21,5 @@ if(fs.existsSync(path.join(sibling,'project.json'))){
  assert.ok(guide.includes('Where is Advanced tools?'))
  console.log('PASS common source files match across editions')
 }
-for(const suite of ['run','release-unit',...(edition==='Online'?['sync-test']:[]),'release-browser','pages','periods','quality','finance','browser','seven','upgrades','performance'])run('tests/'+suite+'.cjs')
+for(const suite of ['run','release-unit',...(edition==='Online'?['sync-test']:[]),'release-browser','pages','periods','quality','finance','browser','seven','upgrades','touch','performance'])run('tests/'+suite+'.cjs')
 console.log('PASS release checks for',edition)
