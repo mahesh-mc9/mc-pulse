@@ -1,0 +1,19 @@
+name: Release checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify standalone builds and run both suites
+        run: |
+          node --version
+          node welcome/check.cjs
+          for edition in Offline Online; do
+            (cd "$edition" && node build.cjs --check && node tests/run.cjs)
+          done

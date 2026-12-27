@@ -44,3 +44,15 @@
 !/docs/Aurora.png
 !/docs/Offline.svg
 !/docs/Online.svg
+
+!/.github/
+!/welcome/
+!/welcome/index.html
+!/welcome/demo.html
+!/CHANGELOG.md
+!/docs/SHA256SUMS
+!/docs/ROADMAP.md
+!/docs/import.png
+!/docs/social.png
+!/docs/*-light.png
+!/docs/*-dark.png

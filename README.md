@@ -2,37 +2,48 @@
 
 <img src="docs/cover.svg" width="100%" alt="MC Pulse • Personal finance, on your terms" />
 
-<a href="https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Offline.html"><img width="47%" alt="Download Offline HTML" src="docs/Offline.svg"></a> &nbsp; <a href="https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Online.html"><img width="47%" alt="Download Online HTML" src="docs/Online.svg"></a>
+### Know what’s left after the bills.
 
-[Complete source ZIP](https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_GitHub.zip) · [All releases](https://github.com/mahesh-mc9/mc-pulse/releases) · [Original web app](https://mahesh-mc9.github.io/mc-pulse/)
+Track spending, cards, investments and upcoming payments in one browser file.  
+**Built for India · INR / IST · No sign-up · No installation**
 
-**Offline first** &nbsp; · &nbsp; **One HTML per edition** &nbsp; · &nbsp; **INR and IST** &nbsp; · &nbsp; **No installation to open**
+[![Release](https://img.shields.io/github/v/release/mahesh-mc9/mc-pulse?color=096a71)](https://github.com/mahesh-mc9/mc-pulse/releases/latest) [![Checks](https://github.com/mahesh-mc9/mc-pulse/actions/workflows/check.yml/badge.svg)](https://github.com/mahesh-mc9/mc-pulse/actions/workflows/check.yml) [![Downloads](https://img.shields.io/github/downloads/mahesh-mc9/mc-pulse/total?color=4659a2)](https://github.com/mahesh-mc9/mc-pulse/releases) [![License](https://img.shields.io/badge/license-MIT-176852)](LICENSE)
 
-[Get started](#get-started) &nbsp; / &nbsp; [Explore the dashboard](#explore-the-dashboard) &nbsp; / &nbsp; [Protect your data](#protect-your-data) &nbsp; / &nbsp; [Release notes](docs/RELEASE.md)
+**[Try the live demo ↗](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html)** &nbsp; · &nbsp; [Visit the website](https://mahesh-mc9.github.io/mc-pulse/welcome/) &nbsp; · &nbsp; [Quick start](#get-started)
 
-[MIT License](LICENSE) &nbsp; · &nbsp; [Privacy](PRIVACY.md) &nbsp; · &nbsp; [Financial disclaimer](DISCLAIMER.md) &nbsp; · &nbsp; [Contributing](CONTRIBUTING.md) &nbsp; · &nbsp; [Security](SECURITY.md) &nbsp; · &nbsp; [Third-party notices](THIRD_PARTY_NOTICES.md)
+[![MC Pulse dashboard with fictional accounts](docs/Crystal-light.png)](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html)
+
+*Fictional preview. The demo resets on refresh. Both downloads start empty in a new profile.*
 
 </div>
 
-# MC Pulse
+## Choose your edition
 
-Created by Mahesh Chowdary Palacharla (MC).
+**Start with Offline** for local imports and planning. Choose Online to connect your own services.
 
-Follow money across bank accounts, cards, bills and investments from one dashboard. Review a statement, correct the merchant labels and see what remains after upcoming payments. Every calculation starts with your own records.
+<div align="center">
 
-| Choose your edition | Standalone file | Source and guide |
-| :--- | :--- | :--- |
-| **Offline** · Local tools with no external connections | [MC_Pulse_Offline.html](https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Offline.html) | [Offline project](Offline/README.md) |
-| **Online** · The same local tools plus optional AI, quotes and encrypted WebDAV sync | [MC_Pulse_Online.html](https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Online.html) | [Online project](Online/README.md) |
+<a href="https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Offline.html"><img width="47%" alt="Download Offline HTML" src="docs/Offline.svg"></a> &nbsp; <a href="https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Online.html"><img width="47%" alt="Download Online HTML" src="docs/Online.svg"></a>
 
-> [!TIP]
-> **Start with Offline** for statement imports, spending analysis and planning. Choose Online if you want to connect your own services. The editions keep separate ledgers. The original web app also stores data separately. Back up your ledger before switching files or browsers.
+[Release ZIP](https://github.com/mahesh-mc9/mc-pulse/releases/download/v1.0.0/MC_Pulse_GitHub.zip) · [Verify downloads](docs/SHA256SUMS) · [Release history](CHANGELOG.md)
 
-[What changed](docs/RELEASE.md) &nbsp; · &nbsp; [Release, licensing and integrations](docs/PUBLISHING.md)
+</div>
+
+| Capability | [Offline](Offline/README.md) | [Online](Online/README.md) |
+|---|:---:|:---:|
+| Statement review, merchants, cards and loans | ✓ | ✓ |
+| Cash forecasts, budgets and encrypted backups | ✓ | ✓ |
+| Works without an internet connection | ✓ | ✓ |
+| AI requests, quotes and encrypted WebDAV sync | — | Optional |
+
+> [!IMPORTANT]
+> The editions and [original web dashboard](https://mahesh-mc9.github.io/mc-pulse/) use separate storage. Keep the same browser profile and export a backup before switching. [How to protect your data](#protect-your-data)
 
 ## Get started
 
-**Download → Open → Add an account → Review entries → Back up**
+| 01 · Download and open | 02 · Review a statement | 03 · Check your plan |
+|:---:|:---:|:---:|
+| ![Dashboard](docs/Crystal.png) | ![Import](docs/import.png) | ![Forecast](docs/Graphite.png) |
 
 1. **Download one HTML.** Use a download button above. Keep the file in a stable folder. Double-click it in a recent desktop browser with local storage enabled. Microsoft Edge on Windows is the tested configuration.
 2. **Create an account.** Choose **Add an account**, give it a nickname and enter the opening balance immediately before the first transaction you plan to record. Use the last four digits to distinguish similar cards. Keep full account numbers, PINs and CVVs out of names and notes.
@@ -50,9 +61,7 @@ Use **Tools → Safety → Imported files** to review a recent batch. Check whic
 
 ## Explore the dashboard
 
-<img src="docs/Offline1340.png" alt="MC Pulse with a fictional ledger, showing the liquid activity orb, cash flow and Command Centre" width="100%" />
-
-*Preview with fictional transactions from a temporary test profile. Both release files start empty in a new profile.* [See the phone layout](docs/Offline390.png)
+[Explore all six appearances on the website](https://mahesh-mc9.github.io/mc-pulse/welcome/) · [Desktop detail](docs/Offline1340.png)
 
 | If you want to… | Open | Try this |
 | :--- | :--- | :--- |
@@ -121,6 +130,57 @@ Choose **Crystal**, **Graphite** or **Aurora** on Home. Use the theme button to 
 - **Local calculations** depend on posted entries, enabled rules and the assumptions you set. Review missing periods, uncertain matches, estimates and loan terms. The dashboard cannot verify bank offers or eligibility.
 - **Online connections** are optional. Check the endpoint and payload before sending anything. The [Online guide](Online/README.md) covers setup and limitations.
 
+## Where your data goes
+
+```mermaid
+flowchart LR
+  A[Statement or manual entry] --> B[Review in browser]
+  B --> C[(Local ledger)]
+  C --> D[Encrypted backup you save]
+  C -. Online only, when configured .-> E[Selected service]
+  F[Fictional demo] --> G[Temporary memory]
+```
+
+| Environment | Coverage |
+|---|---|
+| Edge on Windows | Tested desktop workflow |
+| Phone-width viewport | Emulated layout and touch checks |
+| Other browsers and physical mobile devices | Verify storage and backup recovery with fictional data first |
+
+The [v1.0.0 test report](docs/RELEASE.md) describes 396 view checks and a separate 100,000-entry in-memory test. Statement layouts vary and scanned PDFs may need OCR. Review extracted amounts and signs.
+
+## Frequently asked questions
+
+<details><summary>What if my ledger looks empty?</summary>
+
+Check the edition, file location and browser profile. Avoid clearing site data. Review a known backup before restoring. Clearing browser storage can erase local records.
+
+</details>
+
+<details><summary>Can I practice before using a bank statement?</summary>
+
+[Open the practice dashboard](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html), select All, then explore Transactions → Merchants. Use Reset to discard changes. Never use real statements in the demo.
+
+</details>
+
+<details><summary>How do I verify the file?</summary>
+
+In PowerShell, run `Get-FileHash .\MC_Pulse_Offline.html -Algorithm SHA256` in your download folder. Substitute the Online filename if needed. Compare the result with [v1.0.0 checksums](docs/SHA256SUMS). If they differ, stop and check the release version.
+
+</details>
+
+<details><summary>Do I need an AI provider?</summary>
+
+No. All core features work locally. For optional connections see the [Online setup guide](Online/README.md). Check the destination, payload and provider terms before sharing anything.
+
+</details>
+
+## Community
+
+[Roadmap](docs/ROADMAP.md) · [Report a bug or request a feature](https://github.com/mahesh-mc9/mc-pulse/issues/new/choose) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+Use fictional records in public discussions. Never attach a statement, vault, token or personal export.
+
 ## Build and verify
 
 Each project builds independently with Node.js and its bundled readers. Run from either project directory.
@@ -141,3 +201,7 @@ Use `node serve.cjs` for development preview. The browser suites use an existing
 Copyright © 2026 Mahesh. The [MIT License](LICENSE) permits personal and commercial use, modification and redistribution of original MC Pulse code. Retain the copyright and permission notices when distributing copies or substantial portions. PDF.js and SheetJS Community Edition retain their own [Apache 2.0 notices](THIRD_PARTY_NOTICES.md).
 
 Open **Transactions → Advanced tools → Licenses & privacy** in the standalone HTML to read the terms offline.
+
+---
+
+**MC Pulse** · Created by Mahesh Chowdary Palacharla (MC) · [Privacy](PRIVACY.md) · [Disclaimer](DISCLAIMER.md) · [MIT](LICENSE)
