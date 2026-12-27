@@ -1,0 +1,12 @@
+.first-run.card{padding:clamp(18px,3vw,34px);margin-block:14px;background-image:radial-gradient(ellipse at right top,#39cbbb24,transparent 68%)}
+.first-run small{font-weight:750;letter-spacing:.11em;font-size:11px}
+.first-run h2{margin:9px 0;font-size:clamp(21px,3vw,30px);letter-spacing:-.04em}
+.first-run .paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:18px}
+.first-run .paths>*{display:grid;align-content:center;text-decoration:none;text-align:left;color:inherit;cursor:pointer;font:inherit;gap:4px;padding:16px 20px;background:linear-gradient(145deg,#fff8,#91b6d21a);border:1px solid #7199b643;border-radius:22px;box-shadow:inset 0 1px 2px #ffffffb3,0 5px 12px #0c263511}
+.dark .first-run .paths>*{background:linear-gradient(140deg,#fff2,#ffffff03)}
+.first-run .paths>*:first-child{background:linear-gradient(150deg,#007b71,#06425c);color:#fff}
+.first-run .paths span{font-size:13px}
+.first-run .paths>*:hover{box-shadow:inset 0 1px 2px #fff9,0 6px 15px #073d5830}
+.first-run a:focus-visible,.first-run button:focus-visible{outline:3px solid #4689ef;outline-offset:3px}
+.welcome-foot{font-size:13px;line-height:2.1;margin-top:12px}.welcome-foot a{color:inherit;text-underline-offset:3px}
+@media(max-width:680px){.first-run .paths{grid-template-columns:1fr;gap:8px}.first-run .paths>*{padding:12px 16px}}

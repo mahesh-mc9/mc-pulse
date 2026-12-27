@@ -4,3 +4,18 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}#tour{margin:-10px auto 24px;border:1px solid #7ca6b8}#steps article{transition:transform .45s,box-shadow .45s}#steps article.current{transform:translateY(-6px);box-shadow:0 0 0 2px #008871,0 20px 45px #02685830}#steps article.current img{object-position:bottom;transition:object-position 4s ease}
 @media(prefers-reduced-motion:reduce){#steps article.current img{transition:none}#steps article.current{transform:none}}
 @media(max-width:999px){#tour[aria-pressed=true]+#steps article:not(.current){display:none}#tour[aria-pressed=true]+#steps{grid-template-columns:minmax(0,360px);justify-content:center}}
+
+header{padding-top:48px}.devices{margin-bottom:6px}.devices button{padding:7px 15px}
+.glass{margin:auto;box-shadow:0 40px 65px -30px #073a6340,0 5px 15px #08264a17,inset 0 2px 3px white}
+.glass.phone{max-width:345px;background:#142b41;border-radius:34px;padding:9px}
+.glass.phone img{border-radius:25px}
+#lab article{max-width:640px;margin:auto}#lab input{width:100%;accent-color:#007673;min-height:34px;cursor:pointer;margin:6px 0 16px}
+#lab output{float:right;font-weight:700;color:#006657}
+:focus-visible{outline:3px solid #2773dc;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ header h1{animation:arrive .75s cubic-bezier(.21,.72,.23,1) both}
+ .glass{animation:floatIn 1s cubic-bezier(.2,.75,.22,1) both}
+ @keyframes arrive{from{opacity:0;transform:translateY(18px)}}
+ @keyframes floatIn{from{transform:perspective(1200px) rotateX(9deg) translateY(30px) scale(.96);opacity:.45}to{transform:none;opacity:1}}
+}
+@media(max-width:380px){nav{gap:7px;font-size:12px}.picker button{padding:7px 5px;margin:2px}header .button{display:block;width:fit-content;margin:10px auto}}

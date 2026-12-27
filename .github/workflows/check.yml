@@ -17,3 +17,13 @@ jobs:
           for edition in Offline Online; do
             (cd "$edition" && node build.cjs --check && node tests/run.cjs)
           done
+      - name: Check visual layouts at phone and desktop widths
+        run: node welcome/visual.cjs
+        env:
+          PULSE_SHOTS: layout-previews
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dashboard-layouts
+          path: layout-previews/
+          retention-days: 7

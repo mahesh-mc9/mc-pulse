@@ -26,6 +26,7 @@
  `)
  patch(/localStorage.getItem\(k\)/,'null')
  patch(/navigator.serviceWorker.register\('.\/sw.js'\)/,'void 0')
+ patch(/base-uri 'none'/,"base-uri 'none'; form-action 'none'")
  const frame=document.querySelector('iframe')
  frame.onload=()=>status.hidden=true
  frame.srcdoc=html

@@ -5178,7 +5178,19 @@ dialog.shield[open]{display:grid;place-items:center}
 dialog.shield::backdrop{background:var(--background)}
 dialog.shield strong{font-size:2rem;letter-spacing:-.04em}
 </style>
-</head>
+<style>.first-run.card{padding:clamp(18px,3vw,34px);margin-block:14px;background-image:radial-gradient(ellipse at right top,#39cbbb24,transparent 68%)}
+.first-run small{font-weight:750;letter-spacing:.11em;font-size:11px}
+.first-run h2{margin:9px 0;font-size:clamp(21px,3vw,30px);letter-spacing:-.04em}
+.first-run .paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:18px}
+.first-run .paths>*{display:grid;align-content:center;text-decoration:none;text-align:left;color:inherit;cursor:pointer;font:inherit;gap:4px;padding:16px 20px;background:linear-gradient(145deg,#fff8,#91b6d21a);border:1px solid #7199b643;border-radius:22px;box-shadow:inset 0 1px 2px #ffffffb3,0 5px 12px #0c263511}
+.dark .first-run .paths>*{background:linear-gradient(140deg,#fff2,#ffffff03)}
+.first-run .paths>*:first-child{background:linear-gradient(150deg,#007b71,#06425c);color:#fff}
+.first-run .paths span{font-size:13px}
+.first-run .paths>*:hover{box-shadow:inset 0 1px 2px #fff9,0 6px 15px #073d5830}
+.first-run a:focus-visible,.first-run button:focus-visible{outline:3px solid #4689ef;outline-offset:3px}
+.welcome-foot{font-size:13px;line-height:2.1;margin-top:12px}.welcome-foot a{color:inherit;text-underline-offset:3px}
+@media(max-width:680px){.first-run .paths{grid-template-columns:1fr;gap:8px}.first-run .paths>*{padding:12px 16px}}
+</style></head>
 <body>
   <template id="pulse-notices"><div class="pulse-notices"><details data-notice="LICENSE"><summary>MIT License</summary><pre>MIT License
 
@@ -12756,7 +12768,26 @@ function homeStudio(){
  for(const [label,action] of [['Add an account',()=>{openPulse('Accounts');edit('accounts')}],['Import a statement',()=>{desk='Import';openPulse('Desk')}],['Restore backup',()=>window.fullRestore()]]){
  const b=document.createElement('button');b.className='btn';b.textContent=label;b.onclick=action;intro.append(b)
  }
- launch.after(intro)
+ // Only reached for an empty ledger in homeStudio().
+ const [account,statement,restoreButton]=intro.querySelectorAll('button')
+ intro.innerHTML=`<small>WELCOME TO MC PULSE &nbsp; / &nbsp; OFFLINE</small>
+ <h2>How would you like to begin?</h2>
+ <p>Your records stay in this browser. No bank login required.</p>
+ <div class="paths">
+ <button type="button" aria-expanded="false"><b>Start fresh</b><span>Add your first account</span></button>
+ <a href="./welcome/demo.html" target="_blank" rel="noopener"><b>Explore demo ↗</b><span>Try fictional transactions</span></a>
+ <button type="button"><b>Restore backup</b><span>Review a saved ledger</span></button>
+ </div>
+ <div class="first-steps" hidden id="first-steps"><p>Use a nickname and the balance just before your first transaction. Then review a statement or use Add Entry. Save an encrypted backup after checking the totals.</p></div>
+ <div class="welcome-foot"><a href="./guide/">Setup guide</a> · <a href="./guide/#check">Check storage</a> · <a href="./classic.html">Older records</a></div>`
+ const steps=intro.querySelector('.first-steps')
+ steps.append(account,statement)
+ const [start,resume]=intro.querySelectorAll('.paths button')
+ start.setAttribute('aria-controls',steps.id)
+ start.onclick=()=>{steps.hidden=!steps.hidden;start.setAttribute('aria-expanded',String(!steps.hidden));if(!steps.hidden)account.focus()}
+ resume.onclick=()=>restoreButton.click()
+ hero.before(intro)
+
  }
 }
 function studioBar(){
@@ -14986,7 +15017,7 @@ function crossSearch(q){
 }
 
 boot().catch(e=>{document.getElementById('app').textContent='Unable to open the database. Your saved data has not been cleared. '+e.message;report(e)})
-// Hosted single-file build uses no service worker.
+// No service worker in hosted mode
 
 
 })();

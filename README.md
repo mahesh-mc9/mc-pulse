@@ -9,7 +9,7 @@ Track spending, cards, investments and upcoming payments in one browser file.
 
 [![Release](https://img.shields.io/github/v/release/mahesh-mc9/mc-pulse?color=096a71)](https://github.com/mahesh-mc9/mc-pulse/releases/latest) [![Checks](https://github.com/mahesh-mc9/mc-pulse/actions/workflows/check.yml/badge.svg)](https://github.com/mahesh-mc9/mc-pulse/actions/workflows/check.yml) [![Downloads](https://img.shields.io/github/downloads/mahesh-mc9/mc-pulse/total?color=4659a2)](https://github.com/mahesh-mc9/mc-pulse/releases) [![License](https://img.shields.io/badge/license-MIT-176852)](LICENSE)
 
-**[Try the live demo ↗](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html)** &nbsp; · &nbsp; [Open Offline in your browser](https://mahesh-mc9.github.io/mc-pulse/) &nbsp; · &nbsp; [Visit the website](https://mahesh-mc9.github.io/mc-pulse/welcome/) &nbsp; · &nbsp; [Quick start](#get-started)
+**[Try the live demo ↗](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html)** &nbsp; · &nbsp; [Open Offline in your browser](https://mahesh-mc9.github.io/mc-pulse/) &nbsp; · &nbsp; [Visit the website](https://mahesh-mc9.github.io/mc-pulse/welcome/) &nbsp; · &nbsp; [Illustrated guide](https://mahesh-mc9.github.io/mc-pulse/guide/)
 
 [![MC Pulse dashboard with fictional accounts](docs/Crystal-light.png)](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html)
 
@@ -40,6 +40,10 @@ Track spending, cards, investments and upcoming payments in one browser file.
 > The browser app and downloaded files have separate storage. The first Offline setup checks for older records in the same browser. If entries are missing, [open Classic for recovery](https://mahesh-mc9.github.io/mc-pulse/classic.html). Later edits in Classic do not sync. Keep the same browser profile and export a backup before switching. [How to protect your data](#protect-your-data)
 
 ## Get started
+
+[Check browser storage](https://mahesh-mc9.github.io/mc-pulse/guide/#check) · [Practice with a CSV](https://mahesh-mc9.github.io/mc-pulse/guide/#practice) · [Backup and recovery](https://mahesh-mc9.github.io/mc-pulse/guide/#backup)
+
+The hosted Offline dashboard offers **Start fresh**, **Explore demo** and **Restore backup** when there are no accounts or entries. The original v1.0.0 files retain their existing start panel.
 
 | 01 · Download and open | 02 · Review a statement | 03 · Check your plan |
 |:---:|:---:|:---:|
