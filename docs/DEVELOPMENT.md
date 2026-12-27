@@ -18,3 +18,7 @@ Use `node serve.cjs` for development preview. The browser suites use an existing
 ## Hosted Offline build
 
 Run `node welcome/host.cjs` from the root after changing the hosted interface. Then run `node welcome/check.cjs`. The Pages build reads the Offline file and leaves both standalone releases untouched. For layout tests run `node welcome/visual.cjs` with PW pointing to an existing Playwright Core installation and Edge, or use the GitHub workflow with ChromeDriver.
+
+## Editing the guide
+
+Edit guide/topics.txt, then run `node guide/build.cjs` before rebuilding each edition and the hosted dashboard. Rows contain the topic, route, steps and example separated by vertical bars. Routes starting with “Online →” stay out of Offline.

@@ -1,0 +1,9 @@
+.mc-book{line-height:1.55;text-align:left;overflow-wrap:anywhere;color:inherit}
+.mc-book input{width:100%;box-sizing:border-box;border:1px solid #879db388;border-radius:16px;padding:12px;font:inherit;color:inherit;background:#8daac012}
+.mc-book details{margin:10px 0;border-radius:18px;padding:14px;background:#809abb12;border:1px solid #8399ad42}
+.mc-book details[hidden]{display:none!important}
+.mc-book summary{cursor:pointer;font-weight:700}
+.mc-book p{margin:10px 0;font-size:1rem;line-height:1.55;color:inherit}
+.mc-book small{display:block;margin:10px 0;font-weight:600;letter-spacing:0;text-transform:none;color:inherit}
+.mc-book aside{border-inline-start:3px solid #18b99e;padding-inline-start:12px}
+.mc-book [role=status]{font-size:.88rem;margin:10px 0}

@@ -85,7 +85,7 @@ html:root[data-accent] body .topbar .topbar-right #add-btn{
 html:root[data-accent] body .topbar .topbar-right :is(#priv-btn,#theme-btn,#add-btn)::before{
  content:"";position:absolute;pointer-events:none;z-index:-1;inset:1px 3px 49%;border-radius:999px 999px 60% 60% / 160% 160% 50% 50%;background:linear-gradient(176deg,#ffffff4d,#ffffff05);opacity:1
 }
-html:root[data-accent] body .topbar .topbar-right button svg{display:block;flex:none;filter:drop-shadow(0 1px 1px #0d2f4a26)}
+html:root[data-accent] body .topbar .topbar-right button svg{display:block;flex:none}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
  html:root[data-accent] body .topbar .topbar-right button:is(#priv-btn,#theme-btn,#add-btn):hover{transform:translateY(-1.5px);filter:brightness(1.065)}
 }

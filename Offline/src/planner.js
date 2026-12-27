@@ -55,7 +55,7 @@ function showNotices(){
  ask('Licenses & privacy',document.getElementById('pulse-notices').innerHTML)
 }
 function settings(){
- return reviewPanel()+block('Device',appearanceButtons()+button('Recovery',()=>openPulse('Recovery'))+button(document.documentElement.classList.contains('dark')?'Light theme':'Dark theme',()=>document.getElementById('theme-btn').click())+button('Dashboard',()=>{
+ return reviewPanel()+block('Device',button('User guide',openManual)+appearanceButtons()+button('Recovery',()=>openPulse('Recovery'))+button(document.documentElement.classList.contains('dark')?'Light theme':'Dark theme',()=>document.getElementById('theme-btn').click())+button('Dashboard',()=>{
  const order=db.prefs.order||['summary','budgets','bills','recent']
  ask('Dashboard order',['summary','budgets','bills','recent'].map(k=>select(k,k,['Hide','1','2','3','4'],order.includes(k)?String(order.indexOf(k)+1):'Hide')).join(''),f=>commit(d=>{d.prefs.order=Object.keys(f).filter(k=>f[k]!=='Hide').sort((a,b)=>f[a]-f[b]);if(!d.prefs.order.length)throw Error('Keep at least one panel')}))
  })+button('Undo last save',()=>{if(!previous)return pulseToast('No previous save');if(confirm('Restore the previous local snapshot?'))return replaceAll(previous)})+'<p>Records live in this browser. Keep backups before moving the file, switching browsers or clearing storage.</p>')+

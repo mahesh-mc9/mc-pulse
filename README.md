@@ -8,6 +8,8 @@ Track spending, cards, investments and upcoming payments in one browser file.
 **INR · IST · No sign-up required**
 
 
+**[Search the user guide](https://mahesh-mc9.github.io/mc-pulse/guide/#features)** · [All features with examples](docs/FEATURES.md)
+
 **[Try the demo](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html)** &nbsp; · &nbsp; **[Open Offline](https://mahesh-mc9.github.io/mc-pulse/)** &nbsp; · &nbsp; **[See the tour](https://mahesh-mc9.github.io/mc-pulse/welcome/)**
 
 <a href="https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Offline.html"><img width="47%" alt="Download Offline HTML" src="docs/Offline.svg"></a> &nbsp; <a href="https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Online.html"><img width="47%" alt="Download Online HTML" src="docs/Online.svg"></a>
@@ -42,7 +44,7 @@ Track spending, cards, investments and upcoming payments in one browser file.
 | Encrypted backups | ✓ | ✓ |
 | External services | None | Optional AI, quotes and WebDAV |
 
-**The hosted Offline app** includes guided setup and dashboard checks. [Quick log, keyboard shortcuts and migration](https://mahesh-mc9.github.io/mc-pulse/guide/#updates) · The original [v1.0.0 downloads](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.0.0) retain their original start panel. [v1.0.0 checksums](docs/SHA256SUMS) · [v1.1.0 checksums](https://github.com/mahesh-mc9/mc-pulse/releases/download/v1.1.0/SHA256SUMS)
+**The hosted Offline app** includes guided setup and dashboard checks. [Quick log, keyboard shortcuts and migration](https://mahesh-mc9.github.io/mc-pulse/guide/#updates) · The original [v1.0.0 downloads](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.0.0) retain their original start panel. [v1.0.0 checksums](docs/SHA256SUMS) · [v1.1.1 checksums](https://github.com/mahesh-mc9/mc-pulse/releases/download/v1.1.1/SHA256SUMS)
 
 ## Explore the dashboard
 

@@ -38,6 +38,7 @@ function installMotion(){
  }
  })
  // Read untransformed layout only after content or viewport changes.
+ const geometry=new WeakMap()
  let items=[],frame=0,dirty=true,topInset,bottom,maxY
  function measure(){
  dirty=true
@@ -55,12 +56,19 @@ function installMotion(){
  topInset=header.offsetHeight
  bottom=innerHeight-footer.offsetHeight
  maxY=document.documentElement.scrollHeight-innerHeight
+ const offsets=new Map()
+ function position(el){
+ if(!el)return 0
+ if(!offsets.has(el))offsets.set(el,el.offsetTop+position(el.offsetParent))
+ return offsets.get(el)
+ }
  items=Array.from(observed,node=>{
- let top=0
- for(let el=node;el;el=el.offsetParent)top+=el.offsetTop
+ const top=position(node)
  const height=node.offsetHeight
  const range=Math.min(Math.max(80,(bottom-topInset)*.30),Math.max(140,height*.94))
- return {node,top,height,range}
+ const item=geometry.get(node)||{node}
+ geometry.set(node,item)
+ return Object.assign(item,{top,height,range})
  })
  }
  const y=Math.max(0,scrollY)
@@ -81,7 +89,7 @@ function installMotion(){
  const p=Math.max(0,Math.min(1,Math.min(incoming,outgoing)/range))
  const alpha=p*p*(3-2*p)
  const lift=(incoming<outgoing?26:-20)*(1-alpha)
- const nearby=top+height>y-bottom*.85&&top<y+bottom*1.85
+ const nearby=top+height>y-bottom*1.15&&top<y+bottom*2.15
  if(item.nearby!==nearby){item.nearby=nearby;node.classList.toggle('within-reach',nearby)}
  if(item.last===lift)continue
  item.last=lift
@@ -105,7 +113,7 @@ function installMotion(){
  if(!el.parentElement.closest(selector))next.add(el)
  }
  for(const el of observed)if(!next.has(el)){
- proximity.unobserve(el);sizes.unobserve(el)
+ geometry.delete(el);proximity.unobserve(el);sizes.unobserve(el)
  el.classList.remove('pulse-motion','in-frame','pulse-edge','within-reach')
  for(const key of ['--pulse-visibility','--pulse-lift','--pulse-depth'])el.style.removeProperty(key)
  }

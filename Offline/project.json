@@ -37,6 +37,7 @@
     "src/insights.js",
     "src/cards.js",
     "src/inbox.js",
+    "src/manual.js",
     "src/experience.js",
     "src/engine.js",
     "src/reports.js",

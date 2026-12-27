@@ -34,6 +34,7 @@ function openPalette(){
  const fixed=actions.length
  const tools=[
  ['+ Quick log',openQuickLog],
+ ['User guide',()=>{if(!active)openPulse('Settings');openManual()}],
  ['Add full entry',()=>{openPulse('Ledger');edit('entries')}],
  ['Import statement',()=>{desk='Import';openPulse('Desk')}],
  ['Toggle privacy blur',()=>document.getElementById('priv-btn').click()],

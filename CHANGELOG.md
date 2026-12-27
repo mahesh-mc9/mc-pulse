@@ -1,5 +1,10 @@
 # MC Pulse changes
 
+## [v1.1.1](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.1.1)
+- Find the searchable User guide in Transactions → Settings or Ctrl+K. Settings replaces the old Advanced tools label.
+- Reuse shared layout measurements and prepare nearby panels earlier while scrolling. Keep liquid motion and glass surfaces.
+- Measure individual scroll intervals separately from one and two animation callback delays.
+
 ## [v1.1.0](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.1.0)
 - Log a transaction from one line, review the proposed fields, then save.
 - Use a single reporting row at phone widths and month shortcuts in the workspace.

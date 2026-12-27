@@ -38,7 +38,7 @@ function startClassic(){
  starting=false;ready=true;locked=false;root.hidden=true;active=false
  publish()
  installMotion()
- if(db.prefs.review.length)toast(db.prefs.review.length+' records need review in Transactions → Advanced tools')
+ if(db.prefs.review.length)toast(db.prefs.review.length+' records need review in Transactions → Settings')
 }
 function replaceAll(data,fromSync=false){
  validate(data)

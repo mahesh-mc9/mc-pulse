@@ -115,4 +115,4 @@ Run `node tests/seven.cjs` for the new browser workflows. `node tests/run.cjs` i
 
 Copyright © 2026 Mahesh. The [MIT License](LICENSE) permits personal and commercial use, modification and redistribution of original MC Pulse code. Retain the copyright and permission notices when distributing copies or substantial portions. PDF.js and SheetJS Community Edition retain their own [Apache 2.0 notices](THIRD_PARTY_NOTICES.md).
 
-Open **Transactions → Advanced tools → Licenses & privacy** in the standalone HTML to read the terms offline.
+Open **Transactions → Settings → Licenses & privacy** in the standalone HTML to read the terms offline.

@@ -5152,7 +5152,7 @@ html:root[data-accent] body .topbar .topbar-right #add-btn{
 html:root[data-accent] body .topbar .topbar-right :is(#priv-btn,#theme-btn,#add-btn)::before{
  content:"";position:absolute;pointer-events:none;z-index:-1;inset:1px 3px 49%;border-radius:999px 999px 60% 60% / 160% 160% 50% 50%;background:linear-gradient(176deg,#ffffff4d,#ffffff05);opacity:1
 }
-html:root[data-accent] body .topbar .topbar-right button svg{display:block;flex:none;filter:drop-shadow(0 1px 1px #0d2f4a26)}
+html:root[data-accent] body .topbar .topbar-right button svg{display:block;flex:none}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
  html:root[data-accent] body .topbar .topbar-right button:is(#priv-btn,#theme-btn,#add-btn):hover{transform:translateY(-1.5px);filter:brightness(1.065)}
 }
@@ -5179,6 +5179,16 @@ dialog.shield::backdrop{background:var(--background)}
 dialog.shield strong{font-size:2rem;letter-spacing:-.04em}
 </style>
 <style id="mc-pulse-upgrades">
+.mc-book{line-height:1.55;text-align:left;overflow-wrap:anywhere;color:inherit}
+.mc-book input{width:100%;box-sizing:border-box;border:1px solid #879db388;border-radius:16px;padding:12px;font:inherit;color:inherit;background:#8daac012}
+.mc-book details{margin:10px 0;border-radius:18px;padding:14px;background:#809abb12;border:1px solid #8399ad42}
+.mc-book details[hidden]{display:none!important}
+.mc-book summary{cursor:pointer;font-weight:700}
+.mc-book p{margin:10px 0;font-size:1rem;line-height:1.55;color:inherit}
+.mc-book small{display:block;margin:10px 0;font-weight:600;letter-spacing:0;text-transform:none;color:inherit}
+.mc-book aside{border-inline-start:3px solid #18b99e;padding-inline-start:12px}
+.mc-book [role=status]{font-size:.88rem;margin:10px 0}
+
 #pulse-toast-stack{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483600;display:grid;gap:9px;max-width:min(380px,90vw);pointer-events:none}
 #pulse-toast-stack .pulse-notice{pointer-events:auto;border-radius:20px;padding:15px 18px;box-shadow:0 12px 38px #07182930,inset 0 2px 3px #ffffff55;border:1px solid #93aec75c;background:#f5fcfff5;color:#102843;backdrop-filter:blur(16px);text-align:left;font:600 14px/1.45 system-ui;cursor:pointer;overflow-wrap:anywhere}
 .dark #pulse-toast-stack .pulse-notice{background:#18364bf5;color:#f1f9ff}
@@ -11839,6 +11849,7 @@ function installMotion(){
  }
  })
  // Read untransformed layout only after content or viewport changes.
+ const geometry=new WeakMap()
  let items=[],frame=0,dirty=true,topInset,bottom,maxY
  function measure(){
  dirty=true
@@ -11856,12 +11867,19 @@ function installMotion(){
  topInset=header.offsetHeight
  bottom=innerHeight-footer.offsetHeight
  maxY=document.documentElement.scrollHeight-innerHeight
+ const offsets=new Map()
+ function position(el){
+ if(!el)return 0
+ if(!offsets.has(el))offsets.set(el,el.offsetTop+position(el.offsetParent))
+ return offsets.get(el)
+ }
  items=Array.from(observed,node=>{
- let top=0
- for(let el=node;el;el=el.offsetParent)top+=el.offsetTop
+ const top=position(node)
  const height=node.offsetHeight
  const range=Math.min(Math.max(80,(bottom-topInset)*.30),Math.max(140,height*.94))
- return {node,top,height,range}
+ const item=geometry.get(node)||{node}
+ geometry.set(node,item)
+ return Object.assign(item,{top,height,range})
  })
  }
  const y=Math.max(0,scrollY)
@@ -11882,7 +11900,7 @@ function installMotion(){
  const p=Math.max(0,Math.min(1,Math.min(incoming,outgoing)/range))
  const alpha=p*p*(3-2*p)
  const lift=(incoming<outgoing?26:-20)*(1-alpha)
- const nearby=top+height>y-bottom*.85&&top<y+bottom*1.85
+ const nearby=top+height>y-bottom*1.15&&top<y+bottom*2.15
  if(item.nearby!==nearby){item.nearby=nearby;node.classList.toggle('within-reach',nearby)}
  if(item.last===lift)continue
  item.last=lift
@@ -11906,7 +11924,7 @@ function installMotion(){
  if(!el.parentElement.closest(selector))next.add(el)
  }
  for(const el of observed)if(!next.has(el)){
- proximity.unobserve(el);sizes.unobserve(el)
+ geometry.delete(el);proximity.unobserve(el);sizes.unobserve(el)
  el.classList.remove('pulse-motion','in-frame','pulse-edge','within-reach')
  for(const key of ['--pulse-visibility','--pulse-lift','--pulse-depth'])el.style.removeProperty(key)
  }
@@ -11949,7 +11967,7 @@ let ready=false,locked=false,active=false,publishing=false
 const routes={Desk:['home','Offline workspace'],
  Centre:['home','Command Centre'],Control:['home','Cards & checks'],Forecast:['home','Forecast'],Wealth:['home','Wealth'],Recovery:['home','Recovery'],
  Accounts:['accounts','Manage accounts'],Overview:['accounts','Monthly overview'],
- Merchants:['transactions','Merchants'],Ledger:['transactions','Entries & imports'],Settings:['transactions','Advanced tools'],
+ Merchants:['transactions','Merchants'],Ledger:['transactions','Entries & imports'],Settings:['transactions','Settings'],
  Insights:['breakdown','Insights'],Planner:['planner','Portfolio & loans']
 }
 function addTools(){
@@ -13291,7 +13309,7 @@ function startClassic(){
  starting=false;ready=true;locked=false;root.hidden=true;active=false
  publish()
  installMotion()
- if(db.prefs.review.length)toast(db.prefs.review.length+' records need review in Transactions → Advanced tools')
+ if(db.prefs.review.length)toast(db.prefs.review.length+' records need review in Transactions → Settings')
 }
 function replaceAll(data){
  validate(data)
@@ -13970,7 +13988,7 @@ function showNotices(){
  ask('Licenses & privacy',document.getElementById('pulse-notices').innerHTML)
 }
 function settings(){
- return reviewPanel()+block('Device',appearanceButtons()+button('Recovery',()=>openPulse('Recovery'))+button(document.documentElement.classList.contains('dark')?'Light theme':'Dark theme',()=>document.getElementById('theme-btn').click())+button('Dashboard',()=>{
+ return reviewPanel()+block('Device',button('User guide',openManual)+appearanceButtons()+button('Recovery',()=>openPulse('Recovery'))+button(document.documentElement.classList.contains('dark')?'Light theme':'Dark theme',()=>document.getElementById('theme-btn').click())+button('Dashboard',()=>{
  const order=db.prefs.order||['summary','budgets','bills','recent']
  ask('Dashboard order',['summary','budgets','bills','recent'].map(k=>select(k,k,['Hide','1','2','3','4'],order.includes(k)?String(order.indexOf(k)+1):'Hide')).join(''),f=>commit(d=>{d.prefs.order=Object.keys(f).filter(k=>f[k]!=='Hide').sort((a,b)=>f[a]-f[b]);if(!d.prefs.order.length)throw Error('Keep at least one panel')}))
  })+button('Undo last save',()=>{if(!previous)return pulseToast('No previous save');if(confirm('Restore the previous local snapshot?'))return replaceAll(previous)})+'<p>Records live in this browser. Keep backups before moving the file, switching browsers or clearing storage.</p>')+
@@ -14884,6 +14902,29 @@ async function workbookRows(file){
 }
 
 
+function filterManual(root){
+ const field=root.querySelector('input'),items=[...root.querySelectorAll('details')]
+ const count=root.querySelector('[role=status]')
+ function filter(){
+ const terms=field.value.trim().toLowerCase().split(/\s+/)
+ let hits=0
+ for(const item of items){
+ const text=item.textContent.toLowerCase()
+ item.hidden=!terms.every(term=>text.includes(term))
+ if(!item.hidden)hits++
+ }
+ count.textContent=hits?hits+' topics · Select a title to read':'No match. Try “account”, “backup” or “Settings”.'
+ }
+ field.addEventListener('input',filter)
+ filter()
+}
+function openManual(){
+ ask('User guide',"<div class=\"mc-book\"><label>Find a feature<input type=\"search\" placeholder=\"Try Settings, refund or backup\" autocomplete=\"off\"></label><div role=\"status\"></div><details><summary>First five minutes</summary><small>Home → Set up first account</small><p>Start with one account, one entry and one backup. Choose a recognizable nickname and enter the balance immediately before your first recorded transaction. Use only the requested identifying digits.</p><aside><strong>Example</strong> · Start with ₹5,000 and log a ₹450 meal. Expect ₹4,550 in that account. If your starting balance already included the meal, you counted it twice.</aside></details>\n<details><summary>Where is Advanced tools?</summary><small>Transactions → Settings</small><p>Settings is the new label for Advanced tools in earlier versions. The workspace Settings button opens the same page. Device contains appearance and undo, Privacy contains the lock, and Full backup holds export and restore.</p><aside><strong>Example</strong> · To change the theme open Device. For motion and readability use Tools → Display. For a statement use Tools → Import.</aside></details>\n<details><summary>How to find a screen</summary><small>Home → Tools</small><p>Tools opens your edition’s workspace. Its selected tab and heading describe the same screen. Overview means Rules &amp; confidence, Review means Financial health, Cards means Card intelligence and Safety means Data health &amp; portability.</p><aside><strong>Example</strong> · If you land on Statement review, you are in Import. Choose Search to look up a payment. Ctrl or ⌘ + K also opens commands. Use arrows, Enter and Escape.</aside></details>\n<details><summary>Dates and filters</summary><small>Home → Day, Month, year, FY, Last 3M or All</small><p>Day and Month use the selected date. The calendar shortcut changes in January and the financial year in April, on India time. Last 3M uses completed months. Choose All → Other year… for a different year. Clear account, search and category filters separately.</p><aside><strong>Example</strong> · For April 2024 through March 2025 choose financial year starting 2024. In August, Last 3M covers May through July. Check Hiding P2P if a payment is missing.</aside></details>\n<details><summary>Read your daily cash flow</summary><small>Home → Daily Cash Flow</small><p>Switch between 7D and 14D. Tap a day and read Selected, money in and total out. Open day changes the dashboard date. Hovering another bar only previews it. The large outflow figure can include investments and EMIs alongside spending.</p><aside><strong>Example</strong> · With ₹1,000 in and ₹600 out, net movement is ₹400. Outgoing amounts can appear in red without a minus sign. Check the label before adding amounts.</aside></details>\n<details><summary>Quick log and full entry</summary><small>Home → Quick log</small><p>Type a merchant and amount. Check the preview, then confirm the account, type, date and category in the entry form. Use Alt + N or Ctrl + Shift + L where supported. Choose Add full entry for more control.</p><aside><strong>Example</strong> · Try “Uber 320 yesterday”, “Salary 95000 income” or “SIP 10000 invest”. Use YYYY-MM-DD for an exact date. Card and cash are hints. Check the specific card before saving.</aside></details>\n<details><summary>Correct or find a payment</summary><small>Transactions → Entries &amp; imports</small><p>Use Full ledger to browse. Entries &amp; imports opens the editable ledger. Narrow the range, locate the transaction, edit the incorrect field and verify the account balance. For text search use Tools → Search. Check the workspace month using ‹, Today or ›.</p><aside><strong>Example</strong> · Search for Swiggy and compare the date, amount and account before editing. Two meals of ₹450 on different dates are separate payments.</aside></details>\n<details><summary>Bring in statements</summary><small>Tools → Import · Statement review</small><p>Save a backup. Choose a statement or review multiple files. Inspect the account, dates, narration and debit and credit mapping. Review flagged rows before accepting. If a scanned PDF yields no rows, use a bank export with selectable text or a spreadsheet.</p><aside><strong>Example</strong> · For a purchase of ₹800 check it appears as money out. A refund of ₹200 should come back in. Compare the closing balance with the statement before adding another month.</aside></details>\n<details><summary>Duplicates and import history</summary><small>Tools → Safety · Transactions → Entries &amp; imports</small><p>Scan the ledger and compare potential duplicates against the original statement. Inspect import history before rolling back a batch. Save a full backup first. Removing a batch can affect many rows.</p><aside><strong>Example</strong> · Two overlapping exports can contain the same rent payment. Match the reference, date and account. Keep legitimate repeats and verify the total after a correction.</aside></details>\n<details><summary>Rules and recurring merchants</summary><small>Tools → Overview · Rules &amp; confidence</small><p>Check evidence and coverage, then use Merchant memory or a specific rule to classify a recurring description. Review the affected merchant and category. Forget an incorrect association and inspect existing entries separately.</p><aside><strong>Example</strong> · Teach a distinctive grocery merchant name. A broad rule like “UPI” can catch unrelated payments. A recurring charge estimate needs confirmation before scheduling.</aside></details>\n<details><summary>Merchant refunds and aliases</summary><small>Transactions → Merchants</small><p>Select the period and merchant. Compare monthly net spending, categories and accounts. Open statement entries to inspect the source. Group aliases only when they identify the same business.</p><aside><strong>Example</strong> · ₹1,200 paid to a store and a ₹300 matched refund give ₹900 net in the same period. A refund posted next month changes the monthly picture.</aside></details>\n<details><summary>Categories and trends</summary><small>Breakdown → Insights · Trends</small><p>Use Breakdown to see how expenses are divided. Use Insights for period comparisons and Trends to see movement over time. Keep account and P2P filters consistent. Check statement coverage first.</p><aside><strong>Example</strong> · Food rising from ₹2,000 to ₹3,000 is a ₹1,000 increase. A missing statement for the earlier month can make the comparison misleading.</aside></details>\n<details><summary>Manage bank and card balances</summary><small>Accounts → Manage accounts · Monthly overview</small><p>Give each account a unique label. Check starting balances, account type and transaction dates. Compare the monthly overview with statements. Record transfers between your own accounts as linked movement where appropriate.</p><aside><strong>Example</strong> · Moving ₹2,000 from bank to cash lowers the bank balance and raises cash. It should not become a second household expense.</aside></details>\n<details><summary>Card bills, refunds and EMIs</summary><small>Command Centre → Cards &amp; checks</small><p>Review statements, possible self transfers, reimbursements and card installments. Confirm a match before linking. Check billing terms and posted payments against the issuer’s statement.</p><aside><strong>Example</strong> · A ₹3,000 card purchase and the later ₹3,000 bill payment represent one purchase. Check for an existing linked payment before posting another.</aside></details>\n<details><summary>Rewards and purchase comparison</summary><small>Tools → Cards · Card intelligence</small><p>Enter each card’s reward terms, exclusions, caps and billing information. Compare a purchase and review estimated rewards against actual postings. Refresh the terms when your issuer changes them.</p><aside><strong>Example</strong> · A 2% rate on ₹5,000 suggests ₹100. A remaining cap of ₹40 limits the estimate. Missing terms make the comparison incomplete.</aside></details>\n<details><summary>Read the Command Centre</summary><small>Home → Command Centre → Dashboard</small><p>Check Needs attention and Next scheduled events. Use Explain cash to inspect the reserve and commitments. Select a Where money went bar to open matching expenses. Personalize adjusts panel order and visibility.</p><aside><strong>Example</strong> · If ₹20,000 is available and ₹8,000 is committed, check the reserve before treating the rest as spendable. Verify each scheduled bill against the ledger.</aside></details>\n<details><summary>Plan a salary cycle</summary><small>Tools → Plan · Spending plan</small><p>Choose the report month, configure the salary cycle, review commitments and allocate money to budgets and goals. Inspect carry amounts when moving between months. Planning a payment does not establish that it cleared.</p><aside><strong>Example</strong> · For a ₹6,000 food budget and ₹4,500 spent, ₹1,500 remains before carry adjustments. Check the spending category if this looks wrong.</aside></details>\n<details><summary>Calendar and reminders</summary><small>Tools → Calendar · Financial calendar</small><p>Compare Actual entries with scheduled items. Review reminders, choose the due date and export a calendar file if needed. Post only after confirming a real payment.</p><aside><strong>Example</strong> · Rent due on the fifth may clear on the sixth. Record the actual date. Importing a reminder into a calendar does not move money.</aside></details>\n<details><summary>Forecast and what-if scenarios</summary><small>Command Centre → Forecast</small><p>Review the 90-day forecast, account low points and event calendar. Change a What if? assumption and compare the lowest projected balance. Reset the scenario when finished.</p><aside><strong>Example</strong> · Test a ₹12,000 purchase before payday. If one account dips below zero, inspect the events around that date. The forecast depends on recorded commitments.</aside></details>\n<details><summary>Financial health and closing</summary><small>Tools → Review · Financial health</small><p>Review categories, fees, recurring charges and missing periods. Check assumptions before testing income interruption. Work through unmatched transactions and compare month-end balances.</p><aside><strong>Example</strong> · If the balance differs by ₹499, look for a subscription, fee or duplicate before changing the opening balance.</aside></details>\n<details><summary>Goals, loans and investments</summary><small>Planner → Portfolio &amp; loans</small><p>Use Payday, Investments, Car &amp; House, Goals and Debt &amp; Tax for planning. In Portfolio &amp; loans enter holdings, loan terms and policies. Check dates, rates and outstanding principal when comparing strategies.</p><aside><strong>Example</strong> · For a ₹60,000 goal with ₹15,000 saved, the remaining gap is ₹45,000. A planned SIP is separate from a posted investment.</aside></details>\n<details><summary>Net worth and snapshots</summary><small>Command Centre → Wealth</small><p>Review asset allocation and the wealth waterfall. Update holding prices and loan balances, then save a dated snapshot. Compare snapshots to see changes over time.</p><aside><strong>Example</strong> · Assets of ₹5 lakh less ₹2 lakh outstanding give ₹3 lakh net worth. Avoid including the same account as a manual asset.</aside></details>\n<details><summary>Household and documents</summary><small>Tools → Personal · Household &amp; documents</small><p>Set labels for people, split a shared expense and mark settlement when repaid. Use Tax documents to track paperwork. These labels share the same ledger.</p><aside><strong>Example</strong> · For a ₹1,000 dinner split evenly, a ₹500 repayment settles the other share. Check that the settlement and imported credit refer to one event.</aside></details>\n<details><summary>CSV, reports and printing</summary><small>Command Centre → Accountant report</small><p>Check the reporting period and covered accounts before exporting. For a subset use Export filtered CSV from commands. Use Print / PDF for a readable copy. Review the contents before sharing.</p><aside><strong>Example</strong> · For one category open its Spending Mix bar first. Compare exported rows to the filtered total. A CSV or printed report cannot restore the entire dashboard.</aside></details>\n<details><summary>Appearance, motion and privacy</summary><small>Tools → Display · Settings → Device</small><p>Choose Crystal, Graphite or Aurora and set light or dark separately. Adjust motion and readability in Display. Adaptive responds to slow frames. System reduced motion takes priority. Privacy blur and presentation shield hide information on screen.</p><aside><strong>Example</strong> · Keep Graphite and switch to light for daytime. To protect stored records use Settings → Privacy → Enable encrypted lock. Keep your passphrase safe.</aside></details>\n<details><summary>Back up and move devices</summary><small>Tools → Safety · Data health &amp; portability</small><p>Create an encrypted backup, store it separately and use Review backup to check dates, counts and balances. Portable HTML can carry financial data inside the file. Keep it private. Use the same browser profile and file location when returning.</p><aside><strong>Example</strong> · Before changing versions, keep the old file and backup. Back up the destination too. A full restore replaces destination records. Verify totals before retiring either copy.</aside></details>\n<details><summary>Recovery and missing records</summary><small>Command Centre → Recovery</small><p>Check the edition, browser profile, file location, date range and filters first. Inspect Changes &amp; recycle bin and restore points. Review the proposed records before recovering. Undo last save requires a previous snapshot.</p><aside><strong>Example</strong> · If the ledger looks empty after moving a file, reopen the original location. Avoid clearing browser storage. A lost encryption passphrase cannot be recovered.</aside></details></div>")
+ const root=modal.querySelector('.mc-book')
+ filterManual(root)
+ root.querySelector('input').focus({preventScroll:true})
+}
+
 function displayDesk(){
  const modes=[['auto','Adaptive'],['full','Ultra'],['balanced','Balanced'],['quiet','Efficiency'],['reduced','Reduced motion']]
  const stats=motionStats.frames.slice().sort((a,b)=>a-b)
@@ -14920,6 +14961,7 @@ function openPalette(){
  const fixed=actions.length
  const tools=[
  ['+ Quick log',openQuickLog],
+ ['User guide',()=>{if(!active)openPulse('Settings');openManual()}],
  ['Add full entry',()=>{openPulse('Ledger');edit('entries')}],
  ['Import statement',()=>{desk='Import';openPulse('Desk')}],
  ['Toggle privacy blur',()=>document.getElementById('priv-btn').click()],

@@ -51,13 +51,13 @@ const key=edition==='Online'?'mc-pulse-online-v1':'mc-pulse-2'
  return {n:a.length,p50:pct(.5),p95:pct(.95),max:pct(1),over50:a.filter(x=>x>50).length}
  }
  const original=document.querySelector('.pulse-hero'),orb=original.querySelector('svg.lq-orb-svg')
- const work=[],paint=[],scroll=[]
+ const work=[],paint=[],first=[],scroll=[]
  for(let n=0;n<16;n++){
  await tick()
  const t=performance.now()
  shiftDay(n<8?-1:1)
  work.push(performance.now()-t)
- await tick();await tick()
+ await tick();first.push(performance.now()-t);await tick()
  paint.push(performance.now()-t)
  await new Promise(r=>setTimeout(r,95))
  }
@@ -74,7 +74,7 @@ const key=edition==='Online'?'mc-pulse-online-v1':'mc-pulse-2'
  }
  scrollTo(0,0)
  }
- return {costs,trace:trace.slice(-20),records:pulseData.rows.length,hero:original.isConnected,orb:orb?.isConnected,work:summarize(work),paint:summarize(paint),scroll:summarize(scroll)}
+ return {costs,trace:trace.slice(-20),records:pulseData.rows.length,hero:original.isConnected,orb:orb?.isConnected,work:summarize(work),nextCallback:summarize(first),twoCallbacks:summarize(paint),scroll:summarize(scroll)}
  },!!process.env.PROFILE)
  console.log(edition,JSON.stringify(measures),errors)
  assert.ok(measures.hero&&measures.orb)

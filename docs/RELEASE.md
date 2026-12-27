@@ -8,7 +8,7 @@
 
 ## MIT distribution
 
-Both source projects include the [MIT license](../LICENSE), [third-party attribution](../THIRD_PARTY_NOTICES.md), [privacy notice](../PRIVACY.md), [financial disclaimer](../DISCLAIMER.md), [security policy](../SECURITY.md) and [contributing guide](../CONTRIBUTING.md). Each standalone HTML also contains those documents and the complete Apache 2.0 license. Open **Transactions → Advanced tools → Licenses & privacy**. The release checks compare notice copies, test an independent rebuild and exercise the reader on desktop and narrow viewports.
+Both source projects include the [MIT license](../LICENSE), [third-party attribution](../THIRD_PARTY_NOTICES.md), [privacy notice](../PRIVACY.md), [financial disclaimer](../DISCLAIMER.md), [security policy](../SECURITY.md) and [contributing guide](../CONTRIBUTING.md). Each standalone HTML also contains those documents and the complete Apache 2.0 license. Open **Transactions → Settings → Licenses & privacy**. The release checks compare notice copies, test an independent rebuild and exercise the reader on desktop and narrow viewports.
 
 ## Ten-phase release candidate
 

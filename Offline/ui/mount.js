@@ -10,7 +10,7 @@ let ready=false,locked=false,active=false,publishing=false
 const routes={Desk:['home','Offline workspace'],
  Centre:['home','Command Centre'],Control:['home','Cards & checks'],Forecast:['home','Forecast'],Wealth:['home','Wealth'],Recovery:['home','Recovery'],
  Accounts:['accounts','Manage accounts'],Overview:['accounts','Monthly overview'],
- Merchants:['transactions','Merchants'],Ledger:['transactions','Entries & imports'],Settings:['transactions','Advanced tools'],
+ Merchants:['transactions','Merchants'],Ledger:['transactions','Entries & imports'],Settings:['transactions','Settings'],
  Insights:['breakdown','Insights'],Planner:['planner','Portfolio & loans']
 }
 function addTools(){
