@@ -13,3 +13,5 @@ for(const file of ['index.html','demo.html']){
 assert.match(read('welcome/demo.html'),/sandbox="allow-scripts allow-modals"/)
 for(const theme of ['Graphite','Aurora','Crystal'])for(const mode of ['light','dark'])assert(fs.existsSync(path.resolve(__dirname,'../docs/'+theme+'-'+mode+'.png')))
 console.log('Checked both empty vaults, demo sandbox, site assets and six previews.')
+
+assert.equal(read('index.html'),read('Offline/MC_Pulse_Offline.html').replace("if(location.protocol!=='file:'&&'serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('./sw.js')","// Hosted single-file build uses no service worker."),'Root must match Offline')
