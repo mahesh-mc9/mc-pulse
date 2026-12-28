@@ -1,5 +1,36 @@
 # Developing MC Pulse
 
+[Contributor guide](../CONTRIBUTING.md) · [Test report](TESTING.md) · [Release checklist](PUBLISHING.md)
+
+## Make your first change
+
+If you just want to use the app, [download one HTML file](../README.md). For development, open the whole repository. Each edition contains the same core layout.
+
+| Change | Edit | Verify |
+| --- | --- | --- |
+| Guide text or examples | `guide/topics.txt` | Search the web guide and open **?** inside each edition |
+| Guide navigation | `guide/build.cjs` | Regenerate FEATURES.md and inspect its topic links |
+| Home modes and timeline | `src/everyday.js` and `styles/everyday.css` in both projects | Run each edition’s everyday test |
+| Workspace tabs | `src/workspace.js` | Check Simple, All tools and Advanced |
+| Module order | `project.json` | Rebuild and open each standalone file |
+| Policy text | Root and both edition copies | Rebuild the HTML files and check the embedded notices |
+
+### Rebuild from the repository root
+
+Run these in order. Generated files will overwrite direct edits to the dashboard HTML or feature index.
+
+```sh
+node guide/build.cjs
+node Offline/build.cjs
+node Online/build.cjs
+node welcome/host.cjs
+node welcome/check.cjs
+node docs/check.cjs
+git diff --check
+```
+
+For example, improve one fictional example in the guide, run the sequence, and check the generated diff. If the build changes unrelated files, investigate before committing. The browser suites below need an existing browser automation environment.
+
 ## Build and verify
 
 Each project builds independently with Node.js and its bundled readers. Run from either project directory.

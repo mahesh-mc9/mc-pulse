@@ -9,6 +9,24 @@
 
 </div>
 
+## Start here
+
+**[Download Online HTML](https://github.com/mahesh-mc9/mc-pulse/releases/latest/download/MC_Pulse_Online.html)** · [Practice with fictional data](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html) · [Search the guide](https://mahesh-mc9.github.io/mc-pulse/guide/)
+
+Choose this edition for optional connections. Start with them disabled. Use the local dashboard first, then review what each service receives before connecting.
+
+| I want to… | Start with | What to expect |
+| --- | --- | --- |
+| Reduce clutter | Home → Simple → Customize | A shorter dashboard with the same financial totals |
+| Check next month | Timeline → Next 90 days | Future entries and recurring commitments |
+| Inspect a statement | Tools → Import → Check a file | A read-only review before posting |
+| Explain a balance gap | Tools → Reconcile → Match file | Opening, unmatched and closing amounts |
+| Check my backup | Home → Backup → Verify file | A readability and record comparison for this session |
+
+In Simple mode use **All tools** to reveal hidden workspace tabs. **Advanced** is the default. Select **?** for help without leaving the app.
+
+**Building from source?** Jump to [Develop and rebuild](#develop-and-rebuild), then use the [test plan](VALIDATION.md).
+
 This folder is a complete, independent source project. Copy the entire folder to continue developing it. To use the dashboard, open [MC_Pulse_Online.html](MC_Pulse_Online.html) directly in a browser. Includes the full local dashboard, optional AI requests and encrypted WebDAV tools. AI is off until you approve a request.
 
 ## Your first session

@@ -1,5 +1,9 @@
 # Security policy
 
+## Choose a safe channel
+
+A button that wraps incorrectly can go in a public issue with fictional data. A way to view another person’s records, bypass a lock or expose a secret belongs in a private report. Never attach a backup, access token or real statement.
+
 ## Report a concern privately
 
 On the project's GitHub repository, open Security → Advisories → Report a vulnerability if the option is available. See [GitHub's reporting instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).

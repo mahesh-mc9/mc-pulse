@@ -8,8 +8,6 @@ Track spending, cards, investments and upcoming payments in one browser file.
 **INR · IST · No sign-up required**
 
 
-[Test scrolling on your phone](https://mahesh-mc9.github.io/mc-pulse/welcome/scroll.html) · [Online edition test](https://mahesh-mc9.github.io/mc-pulse/welcome/scroll.html?edition=Online)
-
 **[Search the user guide](https://mahesh-mc9.github.io/mc-pulse/guide/#features)** · [All features with examples](docs/FEATURES.md)
 
 **[Try the demo](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html)** &nbsp; · &nbsp; **[Open Offline](https://mahesh-mc9.github.io/mc-pulse/)** &nbsp; · &nbsp; **[See the tour](https://mahesh-mc9.github.io/mc-pulse/welcome/)**
@@ -28,10 +26,22 @@ Track spending, cards, investments and upcoming payments in one browser file.
 
 </div>
 
+## Find your starting point
+
+| Your goal | Open this first |
+| --- | --- |
+| See the dashboard without entering personal data | [Disposable demo](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html) |
+| Set up a real ledger | [First session and worked example](docs/HANDBOOK.md) |
+| Move to a new file or device | [Backup and restore checklist](docs/HANDBOOK.md#moving-to-a-new-file) |
+| Learn a specific tool | [37 topics with examples](docs/FEATURES.md#topic-index) |
+| Make a change | [Source map and build order](docs/DEVELOPMENT.md) |
+| Assess reliability | [Measured results](docs/TESTING.md) · [Remaining work](docs/ROADMAP.md) |
+
 ## New in v1.2.0
 
-Choose **Simple** on Home for everyday spending or keep **Advanced** for the full dashboard. Customize each layout independently. Use **Timeline** to see payments alongside commitments, **Tools → Import** to check files before importing, and **Tools → Reconcile** to investigate balance gaps. The **?** buttons open the built-in guide. **Backup** shows export age and lets you verify a saved copy.
+**Start small.** Pick **Simple** on Home for a shorter dashboard. **Customize** remembers a different layout for each mode. Switch back to **Advanced** at any time. Both modes read the same records within an edition.
 
+**Follow the money.** Check a file before importing, reconcile balances and see recorded payments beside upcoming bills in **Timeline**. Use **?** for help and **Backup** to verify a saved copy.
 
 ## Get started
 
@@ -80,7 +90,7 @@ Use fictional records in public discussions. Check destinations and payloads bef
 
 <details><summary>Testing, limitations and contributing</summary>
 
-[Development guide](docs/DEVELOPMENT.md) · [Release tests](docs/RELEASE.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](docs/ROADMAP.md) · [Report an issue](https://github.com/mahesh-mc9/mc-pulse/issues/new/choose)
+[Development guide](docs/DEVELOPMENT.md) · [Release tests](docs/TESTING.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](docs/ROADMAP.md) · [Report an issue](https://github.com/mahesh-mc9/mc-pulse/issues/new/choose)
 
 </details>
 

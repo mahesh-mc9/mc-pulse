@@ -1,5 +1,9 @@
 # Financial disclaimer
 
+## Read a forecast with care
+
+If you see ₹5,000 available and a ₹1,500 bill is missing, only ₹3,500 remains after that bill. Confirm the opening balance, unpaid bills and pending transactions against your records before relying on a projection.
+
 MC Pulse helps you organize records and compare financial scenarios. Its results depend on the entries, statements, dates and assumptions you supply. It does not provide personalized investment, lending, tax, accounting or legal advice.
 
 ## Check the inputs

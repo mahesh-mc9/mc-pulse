@@ -1,5 +1,9 @@
 # Contributing to MC Pulse
 
+## Your first contribution
+
+Start with a small task. For example, clarify a confusing label in a guide, then follow the revised instructions in a blank profile. Include the original wording, your change and the result. For a code change, reproduce the bug first and keep the test that catches it.
+
 Small, focused changes are welcome. Describe the problem, how to reproduce it with fictional records and what the user should see instead. Use the [security policy](SECURITY.md) for sensitive findings.
 
 ## Choose the right project

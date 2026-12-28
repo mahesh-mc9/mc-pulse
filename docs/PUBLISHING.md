@@ -1,5 +1,13 @@
 # From local files to a public release
 
+## Updating an existing release series
+
+1. Start from a clean checkout. Review the [change history](../CHANGELOG.md) and choose a new unused version for any changed download.
+2. Follow the [build order](DEVELOPMENT.md) and [test plan](TESTING.md). Review the staged file list. Exclude exports, private fixtures and browser profiles.
+3. Push the reviewed commit and wait for the repository checks. Draft a release from that commit with both empty HTML builds, the project ZIP and SHA256SUMS.
+4. Compare every uploaded file with its local checksum. Publish, then check both README download buttons and the hosted dashboard from a signed-out browser. Preserve old tags and assets.
+5. If verification fails, stop promotion, explain the affected version and point users to the last verified release while preparing a fix.
+
 [MC Pulse](../README.md) · [Release checks](RELEASE.md)
 
 ## The simplest first release

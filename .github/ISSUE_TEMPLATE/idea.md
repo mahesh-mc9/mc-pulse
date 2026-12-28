@@ -3,10 +3,16 @@ name: Suggest a feature
 about: Describe what you want to accomplish
 title: "[Idea] "
 ---
-**What task is difficult today?**
+### What task is difficult today?
 
-**How would you like it to work?**
+Which screen are you on? What do you do now?
 
-**Would it work offline?**
+### What would success look like?
+
+Give one fictional example with an input and an expected result.
+
+### Would it work offline?
+
+Mention the edition and whether any data would need to leave the device.
 
 Use fictional examples only.

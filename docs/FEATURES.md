@@ -1,6 +1,50 @@
 # MC Pulse feature guide
 
-Use Find to search by task. Examples use fictional amounts. Tools opens the workspace.
+ [Dashboard](../README.md) · [First session](HANDBOOK.md) · [Search the interactive guide](https://mahesh-mc9.github.io/mc-pulse/guide/)
+
+Use **Ctrl + F** or **⌘ + F** to find a task. Each topic gives the path, steps and a fictional example. In Simple mode choose **All tools** to see the complete workspace.
+
+**Popular tasks** · [Import a statement](#import-compatibility) · [Check a balance](#reconciliation) · [Look ahead](#unified-timeline) · [Verify a backup](#backup-health)
+
+## Topic index
+
+- [First five minutes](#first-five-minutes)
+- [Where is Advanced tools?](#where-is-advanced-tools)
+- [How to find a screen](#how-to-find-a-screen)
+- [Dates and filters](#dates-and-filters)
+- [Read your daily cash flow](#read-your-daily-cash-flow)
+- [Quick log and full entry](#quick-log-and-full-entry)
+- [Correct or find a payment](#correct-or-find-a-payment)
+- [Bring in statements](#bring-in-statements)
+- [Duplicates and import history](#duplicates-and-import-history)
+- [Rules and recurring merchants](#rules-and-recurring-merchants)
+- [Merchant refunds and aliases](#merchant-refunds-and-aliases)
+- [Categories and trends](#categories-and-trends)
+- [Manage bank and card balances](#manage-bank-and-card-balances)
+- [Card bills, refunds and EMIs](#card-bills-refunds-and-emis)
+- [Rewards and purchase comparison](#rewards-and-purchase-comparison)
+- [Read the Command Centre](#read-the-command-centre)
+- [Plan a salary cycle](#plan-a-salary-cycle)
+- [Calendar and reminders](#calendar-and-reminders)
+- [Forecast and what-if scenarios](#forecast-and-what-if-scenarios)
+- [Financial health and closing](#financial-health-and-closing)
+- [Goals, loans and investments](#goals-loans-and-investments)
+- [Net worth and snapshots](#net-worth-and-snapshots)
+- [Household and documents](#household-and-documents)
+- [CSV, reports and printing](#csv-reports-and-printing)
+- [Appearance, motion and privacy](#appearance-motion-and-privacy)
+- [Back up and move devices](#back-up-and-move-devices)
+- [Recovery and missing records](#recovery-and-missing-records)
+- [Optional model connection](#optional-model-connection)
+- [Cross-device transfer](#cross-device-transfer)
+- [Prices and exchange rates](#prices-and-exchange-rates)
+- [Simple and Advanced](#simple-and-advanced)
+- [Customize Home](#customize-home)
+- [Contextual help](#contextual-help)
+- [Reconciliation](#reconciliation)
+- [Import compatibility](#import-compatibility)
+- [Unified timeline](#unified-timeline)
+- [Backup health](#backup-health)
 
 ## First five minutes
 

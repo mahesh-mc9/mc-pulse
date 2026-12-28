@@ -1,5 +1,9 @@
 # Privacy in MC Pulse
 
+## Before entering a real transaction
+
+Decide where the ledger will live. The hosted dashboard, a downloaded file and a different browser profile can each open separate storage. Try one fictional entry in a disposable profile first. On a shared device, use a separate OS account and keep backup files private.
+
 This notice covers the distributed Offline and Online editions. If someone else hosts or modifies the software, check their policies before entering personal information.
 
 ## What stays on your device

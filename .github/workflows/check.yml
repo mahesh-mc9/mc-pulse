@@ -13,6 +13,7 @@ jobs:
       - name: Verify standalone builds and run both suites
         run: |
           node --version
+          node docs/check.cjs
           node welcome/check.cjs
           for edition in Offline Online; do
             (cd "$edition" && node build.cjs --check && node tests/run.cjs)

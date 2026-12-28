@@ -1,4 +1,8 @@
 <div align="center">
+
+## Where to start
+
+For released files, use [GitHub Releases](https://github.com/mahesh-mc9/mc-pulse/releases). For current checks see [test evidence](TESTING.md). For a new release follow [publishing](PUBLISHING.md). The sections below preserve earlier engineering decisions and benchmark history.
 <img src="../Offline/ui/mark.svg" width="80" alt="MC Pulse">
 
 # MC Pulse · Reporting, recovery and glass controls
@@ -116,4 +120,3 @@ node tests/performance.cjs
 - The scale test uses 100,000 entries in memory. The end-to-end browser fixture is smaller.
 - The import checks include CSV, Excel and text PDF files. Encrypted portable HTML, backup transfer, reconciliation, rollback and reload are tested with fictional data.
 - Web connections use simulated replies. Live providers, every bank's protected PDF, Windows OCR under local script restrictions and physical phones are outside this test coverage.
-

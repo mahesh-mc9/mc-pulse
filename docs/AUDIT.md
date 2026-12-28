@@ -1,5 +1,7 @@
 # MC Pulse · Original audit before the ten-phase update
 
+> **Historical snapshot** · This audit describes an earlier build. Some items below have shipped. Use the [change history](../CHANGELOG.md) for completed work, the [test report](TESTING.md) for measured results and the [roadmap](ROADMAP.md) for open questions.
+
 > Historical baseline. Findings below describe an older build. Consult [current release status](RELEASE.md) for changes and remaining limits.
 
 [Overview](../README.md) · [Release checks](RELEASE.md) · [Offline](../Offline/README.md) · [Online](../Online/README.md)

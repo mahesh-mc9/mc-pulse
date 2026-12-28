@@ -1,6 +1,37 @@
 # Using MC Pulse
 
-Choose **Simple** on Home for everyday spending or keep **Advanced** for the full dashboard. Customize each layout independently. Use **Timeline** to see payments alongside commitments, **Tools → Import** to check files before importing, and **Tools → Reconcile** to investigate balance gaps. The **?** buttons open the built-in guide. **Backup** shows export age and lets you verify a saved copy.
+[Home](../README.md) · [Feature index](FEATURES.md) · [Moving to a new file](#moving-to-a-new-file) · [Troubleshooting](#troubleshooting)
+
+## Your first five minutes
+
+Practice in the [demo](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html) before opening your own ledger. Demo changes disappear on refresh. For a clean walkthrough, use an empty disposable profile and fictional amounts.
+
+1. **Create one account.** Choose **Add an account**, name it Everyday and enter ₹5,000 as the balance before the first payment.
+2. **Record a meal.** Use **Add Entry** for a ₹450 expense today. Select Everyday. The account should now show ₹4,550.
+3. **Find the payment.** Open **Timeline** and select the report month containing today. Filter to Everyday. Open **Daily Cash Flow** to inspect the day. Selecting a bar leaves the range in place.
+4. **Compare a statement.** If the closing balance is ₹4,500, the statement is ₹50 lower. Open **Tools → Reconcile** and review the difference. Check for fees or a missing payment before editing.
+5. **Protect your work.** Save an encrypted backup, locate it outside the browser and check it with **Home → Backup → Verify file**. Keep the passphrase separately.
+
+For a shorter dashboard choose **Home → Simple**. Open **All tools** to reveal hidden workspace tabs. **Customize** changes visibility only. The default **Advanced** mode has its own saved layout.
+
+## Moving to a new file
+
+1. Open the original browser profile and file. Record the account count and a recent closing balance privately.
+2. Make and verify a full backup. Keep the original file and profile intact. A download request alone does not prove the file was saved.
+3. Open the new location. If the correct ledger already appears, avoid reimporting it. If it is empty, use the restore option and review the preview. Back up any existing destination records before replacement.
+4. Compare the account count, balances and a recent transaction. Keep a separate recovery copy.
+
+## Troubleshooting
+
+| What you see | First safe check |
+| --- | --- |
+| Empty ledger after an update | Return to the original file, browser and profile before entering anything. [Recovery steps](FEATURES.md#recovery-and-missing-records) |
+| A tab seems missing | Select **All tools** in Simple mode. Older instructions call **Settings** “Advanced tools”. |
+| A debit appears twice | Compare the account, date and reference with [import history](FEATURES.md#duplicates-and-import-history) before deleting anything. |
+| A bill appears beside its payment | Check whether the payment was linked to the scheduled cycle. [Timeline](FEATURES.md#unified-timeline) |
+| An imported month looks wrong | Check day-first versus month-first dates using a known transaction. [Compatibility check](FEATURES.md#import-compatibility) |
+| Backup says the lists differ | Check the backup date and later edits. A different order also affects comparison. Keep both copies until reviewed. |
+
 
 ## Get started
 

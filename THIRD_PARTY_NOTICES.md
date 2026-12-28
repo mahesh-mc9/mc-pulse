@@ -1,5 +1,9 @@
 # Third-party notices
 
+## What travels with the HTML
+
+The statement readers are bundled so a downloaded dashboard can read supported documents locally. When sharing a modified build, include these notices and the license texts. If you update a reader, check its version here and rebuild the standalone file.
+
 MC Pulse's MIT license covers its original work. Both editions bundle the following JavaScript libraries under the Apache License, Version 2.0. Each source project includes the license in vendor/LICENSE.txt. Both standalone HTML files include the complete license and these notices under Transactions → Advanced tools → Licenses & privacy.
 
 ## PDF.js 4.10.38

@@ -1,5 +1,12 @@
 # MC Pulse changes
 
+[Download the latest release](https://github.com/mahesh-mc9/mc-pulse/releases/latest) · [Upgrade safely](docs/HANDBOOK.md#moving-to-a-new-file) · [Test results](docs/TESTING.md)
+
+## Unreleased
+
+- Added a repeatable immediate-scroll diagnostic for both editions.
+- Updated first-use instructions, feature navigation, troubleshooting, contributor guidance and policy summaries. The tagged v1.2.0 downloads remain unchanged.
+
 ## [v1.2.0](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.2.0)
 
 Choose **Simple** on Home for everyday spending or keep **Advanced** for the full dashboard. Customize each layout independently. Use **Timeline** to see payments alongside commitments, **Tools → Import** to check files before importing, and **Tools → Reconcile** to investigate balance gaps. The **?** buttons open the built-in guide. **Backup** shows export age and lets you verify a saved copy.
