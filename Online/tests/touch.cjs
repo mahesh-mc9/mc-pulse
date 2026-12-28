@@ -58,11 +58,14 @@ const key=edition==='Online'?'mc-pulse-online-v1':'mc-pulse-2'
  else if(await p.evaluate(()=>!!window.ScrollTimeline&&CSS.supports('animation-timeline:scroll()')))assert.ok(await tracks()>0)
  await p.evaluate(()=>document.querySelector('.flow-window').scrollIntoView({block:'center'}))
  await p.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.flow-window').closest('.card')).opacity)>.95)
+ for(let pass=0;pass<3;pass++){
+ await p.evaluate(dir=>scrollBy(0,dir*75),pass%2?-1:1)
  await p.emulateMedia({reducedMotion:'reduce'})
  await p.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.querySelector('.pulse-motion,.pulse-native'),null,{polling:50,timeout:5000})
  assert.equal(await tracks(),0)
  await p.emulateMedia({reducedMotion:'no-preference'})
  await p.waitForFunction(()=>document.querySelector('.pulse-motion'))
+ }
  await p.evaluate(()=>openPulse('Desk'))
  await p.waitForFunction(()=>!document.querySelector('.pulse-native'))
  assert.equal(await tracks(),0)

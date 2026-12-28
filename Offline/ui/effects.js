@@ -1,5 +1,13 @@
 // The UI owns these effects. They never modify ledger records or stored values.
-const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
+// Read the media query once, then only consume its change events. A synchronous
+// .matches read during a scroll can consume the pending transition in Chromium.
+const preferenceSource=matchMedia('(prefers-reduced-motion: reduce)')
+const motionPreference=new EventTarget()
+motionPreference.matches=preferenceSource.matches
+preferenceSource.addEventListener('change',event=>{
+ motionPreference.matches=event.matches
+ motionPreference.dispatchEvent(new Event('change'))
+})
 const canMove=()=>!motionPreference.matches&&!document.hidden&&motionStats.mode!=='reduced'
 const smoothOut='cubic-bezier(.19,.8,.23,1)'
 const runningEffects=new Set()
