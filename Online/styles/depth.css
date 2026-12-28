@@ -27,9 +27,11 @@
  .pulse-hero .lq-orb-svg{display:block;clip-path:circle(46%);background:transparent}
  html:root[data-accent] body #app .pulse-hero .lq-orb-wrap{position:relative;top:3px}
  .pulse-hero .lq-orb-wrap::before{content:"";position:absolute;inset:5%;border-radius:50%;box-shadow:0 9px 13px -4px #031f376e}
- .pulse-hero.in-frame .glass-current{will-change:transform}
+ .pulse-hero.in-frame .glass-current svg{will-change:transform}
+ .pulse-hero .glass-current:after{pointer-events:none}
+ .pulse-motion:not(.in-frame) .lq-seg::after{animation-play-state:paused!important}
  @media(prefers-reduced-motion:no-preference){
-  .pulse-motion.within-reach{will-change:opacity,translate,scale}
+  .pulse-motion.within-reach:not(.pulse-native){will-change:opacity,translate,scale}
   .pulse-motion.within-reach:not(.pulse-edge){translate:0 0;scale:1}
  }
  @media(max-width:520px){.pulse-hero .lq-orb-svg{width:74px;height:74px}}

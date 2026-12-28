@@ -186,6 +186,7 @@ function installPolish(){
  }
  function viewIsLedger(container){return container===app?S.tab==='transactions':page==='Ledger'}
  function visibleChart(node){return canMove()&&node.ownerSVGElement&&!document.documentElement.classList.contains('privacy-on')}
+ const barsToReveal=new WeakMap()
  function updateGraphs(container,key,enabled){
  if(viewIsLedger(container))return
  const groups=['.kpi-lq-fill','.budget-fill','.emi-prog-fill','.cf-bar','.d-arc','.chart i','.ring-sweep']
@@ -204,7 +205,14 @@ function installPolish(){
  }
  const prev=seen.get(id)
  seen.set(id,value)
- if(!prev&&selector==='.cf-bar'&&visibleChart(node))node.dataset.enter=String(Math.min(i,10)*18)
+ if(!prev&&selector==='.cf-bar'&&visibleChart(node)){
+ const card=node.closest('.pulse-motion')
+ if(card){
+ let pending=barsToReveal.get(card)
+ if(!pending)barsToReveal.set(card,pending=[])
+ pending.push([node,Math.min(i,10)*18])
+ }
+ }
  if(!enabled||!prev||prev===value)return
  // Hidden charts already hold their final values. Avoid starting invisible animations.
  const panel=node.closest('.pulse-motion')
@@ -226,10 +234,12 @@ function installPolish(){
  }
  }
  function revealGraph(card){
+ const pending=barsToReveal.get(card)
+ if(!pending)return
+ barsToReveal.delete(card)
  if(!canMove())return
- for(const node of card.querySelectorAll('.cf-bar[data-enter]')){
- const delay=Number(node.dataset.enter)
- delete node.dataset.enter
+ for(const [node,delay] of pending){
+ if(!node.isConnected)continue
  glide(node,[{transform:'scaleY(.15)',opacity:.35},{transform:'scaleY(1)',opacity:1}],490,delay)
  }
  }

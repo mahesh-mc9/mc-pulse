@@ -9,7 +9,10 @@ const key=edition==='Online'?'mc-pulse-online-v1':'mc-pulse-2'
  const p=await b.newPage({viewport:{width,height:800},hasTouch:true,isMobile:true,deviceScaleFactor:2,offline:true})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- if(width===360)await p.addInitScript(()=>Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>2}))
+ if(width===360)await p.addInitScript(()=>{
+ Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>2})
+ Object.defineProperty(window,'ScrollTimeline',{value:undefined})
+ })
  const ready=()=>p.waitForFunction(()=>window.pulseReady?.())
  await p.goto(require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'..',output)).href)
  await ready()
@@ -50,9 +53,22 @@ const key=edition==='Online'?'mc-pulse-online-v1':'mc-pulse-2'
  return {p95:gaps[Math.floor(.95*gaps.length)],max:gaps.at(-1),over50:gaps.filter(x=>x>50).length,overflow:document.documentElement.scrollWidth-innerWidth}
  })
  assert.equal(stats.overflow,0)
+ const tracks=()=>p.evaluate(()=>document.getAnimations().filter(a=>a.id==='mc-scroll').length)
+ if(width===360)assert.equal(await tracks(),0)
+ else if(await p.evaluate(()=>!!window.ScrollTimeline&&CSS.supports('animation-timeline:scroll()')))assert.ok(await tracks()>0)
+ await p.evaluate(()=>document.querySelector('.flow-window').scrollIntoView({block:'center'}))
+ await p.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.flow-window').closest('.card')).opacity)>.95)
+ await p.emulateMedia({reducedMotion:'reduce'})
+ await p.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.querySelector('.pulse-motion,.pulse-native'),null,{polling:50,timeout:5000})
+ assert.equal(await tracks(),0)
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ await p.waitForFunction(()=>document.querySelector('.pulse-motion'))
+ await p.evaluate(()=>openPulse('Desk'))
+ await p.waitForFunction(()=>!document.querySelector('.pulse-native'))
+ assert.equal(await tracks(),0)
  assert.deepEqual(errors,[])
  console.log('PASS',edition,width,'touch, chart round trip, palette cache, scroll',stats)
  await p.close()
  }
  }finally{await b.close()}
-})().catch(e=>{console.error(e.message.slice(0,700));process.exitCode=1})
+})().catch(e=>{console.error(e.stack.slice(0,700));process.exitCode=1})

@@ -1,5 +1,25 @@
 // Single animation clock for scroll, highlights, fluid and counters.
 const motionStats={frames:[],slow:0,mode:'auto',saving:false,visible:0}
+// Sample the display clock without storing device details. Ignore hidden tabs,
+// user pauses and the long tail when estimating the normal refresh interval.
+let clockToken=0
+function calibrateDisplay(){
+ const token=++clockToken
+ if(document.hidden||motionPreference.matches||motionStats.mode!=='auto')return
+ let previous=0
+ const intervals=[]
+ function sample(t){
+ if(token!==clockToken||document.hidden||motionStats.mode!=='auto'||motionPreference.matches)return
+ if(previous)intervals.push(t-previous)
+ previous=t
+ if(intervals.length<24){requestAnimationFrame(sample);return}
+ const valid=intervals.filter(v=>v>=4&&v<=40).sort((a,b)=>a-b)
+ if(valid.length>=12)motionStats.interval=valid[Math.floor(valid.length*.2)]
+ }
+ requestAnimationFrame(sample)
+}
+document.addEventListener('visibilitychange',calibrateDisplay)
+queueMicrotask(()=>motionPreference.addEventListener('change',calibrateDisplay))
 let frameId=0,sequence=0,lastFrame=0,qualityTimer
 const tasks=new Map()
 function onFrame(fn){
@@ -17,8 +37,9 @@ function runFrame(now){
  const samples=motionStats.frames
  samples.push(dt)
  if(samples.length>180)samples.shift()
+ const budget=Math.max(14,Math.min(42,(motionStats.interval||16.67)*1.56))
  if(dt>26)motionStats.slow++
- if(motionStats.mode==='auto'&&samples.length>=8&&!motionPreference.matches&&(samples.slice(-8).filter(n=>n>26).length>=(constrained?3:5)||samples.slice(-5).filter(n=>n>48).length>=2)){
+ if(motionStats.mode==='auto'&&samples.length>=8&&!motionPreference.matches&&(samples.slice(-8).filter(n=>n>budget).length>=(constrained?3:5)||samples.slice(-5).filter(n=>n>Math.max(48,budget*1.65)).length>=2)){
  setSavings(true)
  clearTimeout(qualityTimer)
  qualityTimer=setTimeout(()=>{if(motionStats.mode==='auto')setSavings(false)},4000)
@@ -70,7 +91,9 @@ function setSavings(on){
 }
 function tuneMotion(){
  warmFinish()
+ const beforeMode=motionStats.mode
  motionStats.mode=db.prefs.motionMode||'auto'
+ if(beforeMode!==motionStats.mode||!clockToken)calibrateDisplay()
  if(motionStats.mode!=='auto'){clearTimeout(qualityTimer);qualityTimer=0}
  const mode=motionStats.mode
  if(document.documentElement.dataset.motion!==mode)document.documentElement.dataset.motion=mode

@@ -5,7 +5,8 @@
 @media screen and (prefers-reduced-motion:no-preference) {
   body {overflow-y:visible!important;overflow-x:clip!important}
   html { scroll-padding-block: 92px 86px; }
-  .pulse-motion { transform-origin:50% 50%; animation:none!important;opacity:var(--pulse-visibility,1)!important;translate:0 var(--pulse-lift,0);scale:var(--pulse-depth,1);transition-property:box-shadow,border-color,background-color,transform!important }
+  .pulse-motion { transform-origin:50% 50%; animation:none!important;translate:0 var(--pulse-lift,0);scale:var(--pulse-depth,1);transition-property:box-shadow,border-color,background-color,transform!important }
+  .pulse-motion:not(.pulse-native){opacity:var(--pulse-visibility,1)!important}
   .pulse-motion.in-frame.pulse-edge {will-change:opacity,translate,scale}
   .pulse-motion:not(.pulse-edge){translate:none;scale:none}
   .pulse-motion:has(:focus-visible) { opacity:1!important; translate:none!important;scale:1!important }

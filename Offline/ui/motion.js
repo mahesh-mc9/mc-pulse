@@ -25,7 +25,7 @@ function installMotion(){
  sync()
  row.prepend(button)
  }
- const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const reduce=motionPreference
  const header=document.querySelector('.topbar-bg'),footer=document.querySelector('.mob-bottom-nav')
  const selector='.card,.pulse-hero,.vc,.inst-bar,.sync-bar,.qlog-strip,.due-strip,.nudge-pill,.alloc-card,.tx-filters'
  let lastView='',observed=new Set()
@@ -40,6 +40,60 @@ function installMotion(){
  // Read untransformed layout only after content or viewport changes.
  const geometry=new WeakMap()
  let items=[],frame=0,dirty=true,topInset,bottom,maxY
+ // Share one native timeline. Keep the original edge equations for short pages
+ // and panels whose entrance or exit would be clipped by the scroll limits.
+ let timeline=null
+ try{
+ if(window.ScrollTimeline&&CSS.supports('animation-timeline:scroll()'))
+ timeline=new ScrollTimeline({source:document.scrollingElement,axis:'block'})
+ }catch{}
+ const retire=item=>{
+ if(!item?.track)return
+ item.track.cancel();item.track=null;item.last=undefined
+ item.node.classList.remove('pulse-native')
+ }
+ function syncTrack(item,allow){
+ const {node,top,height,range}=item
+ const start=top-bottom,end=top+height-topInset
+ if(!allow||start<0||end>maxY||end-start<=2*range){retire(item);return}
+ const key=[start,end,range,maxY,height].join('/')
+ if(item.track&&item.key===key)return
+ const depth=1-Math.min(.034,14/Math.max(height,1))
+ const pose=(at,lift)=>({offset:at/maxY,opacity:lift ? .005 : 1,translate:'0px '+lift+'px',scale:String(lift?depth:1),easing:'cubic-bezier(.333333,0,.666667,1)'})
+ const frames=[pose(start,26),pose(start+range,0),pose(end-range,0),pose(end,-20)]
+ frames.unshift({...frames[0],offset:0})
+ frames.push({...frames[frames.length-1],offset:1})
+ try{
+ if(item.track)item.track.effect.setKeyframes(frames)
+ else{
+ item.track=node.animate(frames,{timeline,duration:'auto',fill:'both',id:'mc-scroll'})
+ if(item.track.timeline!==timeline){retire(item);return}
+ node.classList.add('pulse-native')
+ }
+ item.key=key
+ }catch{retire(item)}
+ }
+ // Preflight near-screen SVG geometry in idle slices. No hidden duplicate DOM.
+ let idleJob=0
+ const warm=new WeakSet()
+ function prepareNearby(){
+ if(idleJob||reduce.matches||!observed.size||document.hidden||motionStats.mode==='quiet'||motionStats.saving)return
+ const run=deadline=>{
+ idleJob=0
+ if(document.hidden||motionStats.saving||reduce.matches||motionStats.mode==='reduced'||performance.now()-scrolled<140)return
+ for(const item of items){
+ if(!item.nearby||item.node.classList.contains('in-frame'))continue
+ for(const svg of item.node.querySelectorAll('svg')){
+ if(warm.has(svg)||!svg.isConnected)continue
+ if(deadline.timeRemaining()<3||navigator.scheduling?.isInputPending?.())return
+ warm.add(svg)
+ try{svg.getBBox()}catch{}
+ prepareNearby();return
+ }
+ }
+ }
+ idleJob=window.requestIdleCallback?requestIdleCallback(run):setTimeout(()=>run({timeRemaining:()=>4}),220)
+ }
  function measure(){
  dirty=true
  schedule()
@@ -50,7 +104,7 @@ function installMotion(){
  let prevY=scrollY,prevTime=0,drift=0
  function paint(now){
  frame=0
- if(reduce.matches)return
+ if(reduce.matches||motionStats.mode==='reduced')return
  if(dirty){
  dirty=false
  topInset=header.offsetHeight
@@ -70,6 +124,8 @@ function installMotion(){
  geometry.set(node,item)
  return Object.assign(item,{top,height,range})
  })
+ const nativeHome=timeline&&!active&&S.tab==='home'&&items.length<=32
+ for(const item of items)syncTrack(item,nativeHome)
  }
  const y=Math.max(0,scrollY)
  const elapsed=Math.max(8,Math.min(64,now-prevTime))
@@ -78,19 +134,24 @@ function installMotion(){
  drift+=(velocity-drift)*(1-Math.exp(-elapsed/66))
  const hero=items.find(i=>i.node.classList.contains('pulse-hero'))
  if(hero&&hero.top+hero.height>=y){
- const water=hero.node.querySelector('.glass-current')
- if(water)water.style.transform=motionStats.saving?'scale(1.09)':'translate3d(0,'+Math.min(9,Math.max(-9,(y-hero.top)*.022+drift*2)).toFixed(2)+'px,0) scale(1.09)'
+ const water=hero.node.querySelector('.glass-current svg')
+ if(water)water.style.transform=motionStats.saving?'scale(1.1772)':'translate3d(0,'+Math.min(9,Math.max(-9,(y-hero.top)*.022+drift*2)).toFixed(2)+'px,0) scale(1.1772)'
  if(Math.abs(drift)>.03&&!motionStats.saving)schedule()
  }
  for(const item of items){
  const {node,top,height,range}=item
+ const nearby=top+height>y-bottom*1.15&&top<y+bottom*2.15
+ if(item.nearby!==nearby){
+ item.nearby=nearby
+ node.classList.toggle('within-reach',nearby)
+ if(nearby)prepareNearby()
+ }
+ if(item.track)continue
  const incoming=Math.max(bottom+y-top,range-(maxY-y))
  const outgoing=Math.max(top+height-y-topInset,range-y)
  const p=Math.max(0,Math.min(1,Math.min(incoming,outgoing)/range))
  const alpha=p*p*(3-2*p)
  const lift=(incoming<outgoing?26:-20)*(1-alpha)
- const nearby=top+height>y-bottom*1.15&&top<y+bottom*2.15
- if(item.nearby!==nearby){item.nearby=nearby;node.classList.toggle('within-reach',nearby)}
  if(item.last===lift)continue
  item.last=lift
  node.classList.toggle("pulse-edge",p<1)
@@ -100,6 +161,7 @@ function installMotion(){
  }
  }
  addEventListener('scroll',schedule,{passive:true})
+ addEventListener('scrollend',()=>{setTimeout(prepareNearby,160)},{passive:true})
  addEventListener('resize',measure)
  const sizes=new ResizeObserver(measure)
  sizes.observe(document.body)
@@ -108,13 +170,19 @@ function installMotion(){
  tuneMotion()
  const container=active?main:app
  installTone(container)
+ if(reduce.matches||motionStats.mode==='reduced'){
+ offFrame(frame);frame=0
+ for(const item of items)retire(item)
+ items=[];drift=0;prevY=scrollY
+ }
  const next=new Set()
  if(!reduce.matches&&motionStats.mode!=='reduced')for(const el of container.querySelectorAll(selector)){
  if(!el.parentElement.closest(selector))next.add(el)
  }
  for(const el of observed)if(!next.has(el)){
- geometry.delete(el);proximity.unobserve(el);sizes.unobserve(el)
- el.classList.remove('pulse-motion','in-frame','pulse-edge','within-reach')
+ retire(geometry.get(el));geometry.delete(el);proximity.unobserve(el);sizes.unobserve(el)
+ el.querySelector('.glass-current svg')?.style.removeProperty('transform')
+ el.classList.remove('pulse-motion','pulse-native','in-frame','pulse-edge','within-reach')
  for(const key of ['--pulse-visibility','--pulse-lift','--pulse-depth'])el.style.removeProperty(key)
  }
  for(const el of next)if(!observed.has(el)){

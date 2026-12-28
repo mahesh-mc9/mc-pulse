@@ -1,5 +1,10 @@
 # MC Pulse changes
 
+## [v1.1.3](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.1.3)
+- Use native scroll timelines for eligible Home panels, with the existing motion fallback and reduced motion support.
+- Separate the moving liquid from the fixed glass rim. Prepare nearby SVG geometry at idle and queue chart reveals only where needed.
+- Calibrate Adaptive mode against the display interval. Compare first and repeated scrolls with the [phone test](https://mahesh-mc9.github.io/mc-pulse/welcome/scroll.html).
+
 ## [v1.1.2](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.1.2)
 - Cache the glass finish per appearance and prepare adjacent charts between interactions.
 - Preserve daily chart rails, update changed values in place and skip offscreen graph animations.

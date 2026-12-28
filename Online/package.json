@@ -2,7 +2,7 @@
   "name": "mc-pulse-online",
   "private": true,
   "license": "MIT",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "MC Pulse Online financial dashboard",
   "scripts": {
     "build": "node build.cjs",

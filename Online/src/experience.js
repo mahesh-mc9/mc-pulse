@@ -3,6 +3,7 @@ function displayDesk(){
  const stats=motionStats.frames.slice().sort((a,b)=>a-b)
  const prefs=db.prefs
  return block('Motion & readability',line('Current effects',motionPreference.matches?'Reduced by system':modes.find(m=>m[0]===(prefs.motionMode||'auto'))?.[1])+
+ line('Adaptive frame interval',motionStats.interval?motionStats.interval.toFixed(1)+' ms':'Calibrates in Adaptive')+
  line('Recent animation intervals',stats.length?stats.length+' samples':'Scroll first')+
  line('95th percentile',stats.length?Math.round(stats[Math.floor(stats.length*.95)])+' ms':'—')+
  line('Intervals over 26 ms',motionStats.slow)+

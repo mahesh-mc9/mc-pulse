@@ -5,9 +5,9 @@ for(const edition of ['Offline','Online']){
  assert.match(html,/id="embedded-vault">null<\/script>/)
  assert(read('welcome/index.html').includes('MC_Pulse_'+edition+'.html'))
 }
-for(const file of ['index.html','demo.html','../guide/index.html']){
+for(const file of ['index.html','demo.html','scroll.html','../guide/index.html']){
  for(const [,ref] of read('welcome/'+file).matchAll(/(?:src|href)="([^"]+)"/g)){
- if(!ref.startsWith('https:')&&!ref.startsWith('#'))assert(fs.existsSync(path.resolve(__dirname,path.dirname(file),ref.split('#')[0])),ref)
+ if(!ref.startsWith('https:')&&!ref.startsWith('#'))assert(fs.existsSync(path.resolve(__dirname,path.dirname(file),ref.split(/[?#]/)[0]||path.basename(file))),ref)
  }
 }
 assert.match(read('welcome/demo.html'),/sandbox="allow-scripts allow-modals allow-forms"/)
