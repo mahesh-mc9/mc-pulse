@@ -103,6 +103,16 @@ function addHomeControls(launch){
  const help=add('?',()=>{showDesk('Display');topicHelp('Simple and Advanced')},'mc-help')
  help.setAttribute('aria-label','Help with Home')
  launch.append(row)
+ if(!db.accounts.length||!db.entries.length){
+ const steps=document.createElement('details')
+ steps.className='mc-first-steps'
+ const next=db.accounts.length?'Record a payment':'Set up your first account'
+ steps.innerHTML='<summary>Getting started · '+next+'</summary><p>1. Enter the balance immediately before your first payment. Use a nickname and only the last four digits.</p><p>2. Add an expense or review a statement. A ₹450 meal from ₹5,000 leaves ₹4,550.</p><p>3. Check the balance and verify a saved backup before changing devices.</p>'
+ const link=(label,action)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;b.onclick=()=>{showDesk('Import');action()};steps.append(b)}
+ if(!db.accounts.length)link('Create account',()=>edit('accounts'))
+ else{link('Record payment',()=>edit('entries'));link('Check statement',compatibilityCheck)}
+ launch.append(steps)
+ }
 }
 function topicHelp(title){
  openManual()

@@ -5217,6 +5217,13 @@ dialog.shield strong{font-size:2rem;letter-spacing:-.04em}
 
 #app.mc-simple .cc-themes{display:none}
 
+.mc-first-steps{flex:1 0 100%;font-size:.92rem;line-height:1.55}
+.mc-first-steps summary{cursor:pointer;font-weight:650;padding:8px 2px}
+.mc-first-steps .btn{margin:2px 6px 4px 0}
+.mc-form-error:not([hidden]){padding:12px;border-inline-start:3px solid currentColor;background:var(--rail);border-radius:12px}
+#pulse-tools :is(button,summary,input,select,textarea):focus-visible,.mc-home-controls button:focus-visible,.mc-first-steps :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.flow-window .cf-group:focus-visible rect:first-child{stroke:currentColor!important;stroke-width:2;stroke-opacity:1}
+
 
 #pulse-toast-stack{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483600;display:grid;gap:9px;max-width:min(380px,90vw);pointer-events:none}
 #pulse-toast-stack .pulse-notice{pointer-events:auto;border-radius:20px;padding:15px 18px;box-shadow:0 12px 38px #07182930,inset 0 2px 3px #ffffff55;border:1px solid #93aec75c;background:#f5fcfff5;color:#102843;backdrop-filter:blur(16px);text-align:left;font:600 14px/1.45 system-ui;cursor:pointer;overflow-wrap:anywhere}
@@ -6330,11 +6337,11 @@ function inspectFlow(group){
  stats[1].textContent=inr(Number(group.dataset.out),2)
 }
 function flowKey(e,g){
- const steps={ArrowLeft:-1,ArrowRight:1,Enter:0,' ':0}
+ const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1,Home:0,End:0,Enter:0,' ':0}
  if(!Object.hasOwn(steps,e.key))return
  e.preventDefault()
  const groups=[...g.closest('svg').querySelectorAll('.cf-group')]
- const next=groups[groups.indexOf(g)+steps[e.key]]
+ const next=e.key==='Home'?groups[0]:e.key==='End'?groups.at(-1):groups[groups.indexOf(g)+steps[e.key]]
  if(next){next.focus({preventScroll:true});inspectFlow(next)}
 }
 
@@ -6390,7 +6397,7 @@ const gid='dcfHome';
           <text x="${px.toFixed(1)}" y="${Math.max(11, py - 1).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${peakType==='in'?'#059669':'#007aff'}">${k(peakVal)}</text>`;
         }
         const xIn = hO ? cx - bw - 1.2 : cx - bw/2, xOut = hI ? cx + 1.2 : cx - bw/2;
-        bars += `<g class="cf-group" tabindex="0" role="button" aria-label="${fmtDay(x.d)}" aria-pressed="${isSel}" data-day="${x.d}" data-count="${x.cnt}" data-in="${x.inc}" data-out="${x.out}" onclick="inspectFlow(this)" onkeydown="flowKey(event,this)">
+        bars += `<g class="cf-group" tabindex="0" role="button" aria-label="${fmtDay(x.d)} · Money in ${inr(x.inc,2)} · Money out ${inr(x.out,2)} · ${flowSummary(x.inc,x.out,x.cnt)}" aria-pressed="${isSel}" data-day="${x.d}" data-count="${x.cnt}" data-in="${x.inc}" data-out="${x.out}" onclick="inspectFlow(this)" onkeydown="flowKey(event,this)">
           <rect x="${(cx - slot/2 + 2.5).toFixed(1)}" y="${pT}" width="${(slot - 5).toFixed(1)}" height="${pH}" rx="10" fill="${isSel ? 'var(--primary)' : 'var(--ios-inset)'}" fill-opacity="${isSel ? '0.13' : '0.45'}" stroke="${isSel ? 'var(--primary)' : 'none'}" stroke-opacity="0.32" stroke-width="1"/>
           ${hI > 0 ? `<rect x="${xIn.toFixed(1)}" y="${yI.toFixed(1)}" width="${bw.toFixed(1)}" height="${hI.toFixed(1)}" rx="${rx}" fill="url(#${gid}in)"/>
           <rect x="${(xIn + 1).toFixed(1)}" y="${(yI + 1).toFixed(1)}" width="${(bw * 0.42).toFixed(1)}" height="${Math.max(2, hI - 2).toFixed(1)}" rx="${(bw * 0.2).toFixed(1)}" fill="url(#${gid}shine)"/>` : ''}
@@ -6412,7 +6419,7 @@ const gid='dcfHome';
         </div>
       </div>`;
 
-      return `<div class="flow-window">${legBar}<div style="width:100%;overflow:hidden"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible">${defs}${grid}${bars}</svg></div><div class="flow-choice"><span aria-live="polite">Selected · <strong>${fmtDay(activeDay)}</strong><small class="flow-net">${flowSummary(ser.at(-1).inc,ser.at(-1).out,ser.at(-1).cnt)}</small></span><button class="flow-open" data-day="${activeDay}" onclick="setDay(this.dataset.day);window.scrollTo(0,0)">Open day →</button></div></div>`;
+      return `<div class="flow-window" role="group" aria-label="Daily cash flow. Use the arrows, Home or End to inspect dates.">${legBar}<div style="width:100%;overflow:hidden"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible">${defs}${grid}${bars}</svg></div><div class="flow-choice"><span aria-live="polite">Selected · <strong>${fmtDay(activeDay)}</strong><small class="flow-net">${flowSummary(ser.at(-1).inc,ser.at(-1).out,ser.at(-1).cnt)}</small></span><button class="flow-open" data-day="${activeDay}" onclick="setDay(this.dataset.day);window.scrollTo(0,0)">Open day →</button></div></div>`;
     }
 
     function pRange(p = S.period) {
@@ -12060,7 +12067,7 @@ function installMotion(){
  function schedule(){
  if(!frame&&!reduce.matches&&motionStats.mode!=='reduced')frame=onFrame(paint)
  }
- let prevY=scrollY,prevTime=0,drift=0
+ let prevY=scrollY,prevTime=0,drift=0,nativeHome=false,hero,water,lastWave
  function paint(now){
  frame=0
  if(reduce.matches||motionStats.mode==='reduced')return
@@ -12083,18 +12090,19 @@ function installMotion(){
  geometry.set(node,item)
  return Object.assign(item,{top,height,range})
  })
- const nativeHome=timeline&&!active&&S.tab==='home'&&items.length<=32
- for(const item of items)syncTrack(item,nativeHome)
+ nativeHome=timeline&&!active&&S.tab==='home'&&items.length<=32
+ hero=items.find(i=>i.node.classList.contains('pulse-hero'))
+ water=hero?.node.querySelector('.glass-current svg');lastWave=null
+ for(const item of items)syncTrack(item,nativeHome&&item.top<scrollY+bottom*3&&item.top+item.height>scrollY-bottom*2)
  }
  const y=Math.max(0,scrollY)
  const elapsed=Math.max(8,Math.min(64,now-prevTime))
  const velocity=Math.max(-2,Math.min(2,(y-prevY)/elapsed))
  prevTime=now;prevY=y
  drift+=(velocity-drift)*(1-Math.exp(-elapsed/66))
- const hero=items.find(i=>i.node.classList.contains('pulse-hero'))
  if(hero&&hero.top+hero.height>=y){
- const water=hero.node.querySelector('.glass-current svg')
- if(water)water.style.transform=motionStats.saving?'scale(1.1772)':'translate3d(0,'+Math.min(9,Math.max(-9,(y-hero.top)*.022+drift*2)).toFixed(2)+'px,0) scale(1.1772)'
+ const wave=motionStats.saving?'scale(1.1772)':'translate3d(0,'+Math.min(9,Math.max(-9,(y-hero.top)*.022+drift*2)).toFixed(2)+'px,0) scale(1.1772)'
+ if(water&&wave!==lastWave){water.style.transform=wave;lastWave=wave}
  if(Math.abs(drift)>.03&&!motionStats.saving)schedule()
  }
  for(const item of items){
@@ -12103,7 +12111,8 @@ function installMotion(){
  if(item.nearby!==nearby){
  item.nearby=nearby
  node.classList.toggle('within-reach',nearby)
- if(nearby)prepareNearby()
+ if(nearby){if(nativeHome&&!item.track)syncTrack(item,true);prepareNearby()}
+ else if(item.track)retire(item)
  }
  if(item.track)continue
  const incoming=Math.max(bottom+y-top,range-(maxY-y))
@@ -12169,7 +12178,6 @@ function installMotion(){
  reduce.addEventListener('change',refresh)
  refresh()
 }
-
 
 const edition="Offline"
 // Managed tools use the existing page header, tab bar and liquid components.
@@ -12273,7 +12281,7 @@ function publish(){
  useLook()
  const accounts=accList(),labels=new Map(accounts)
  const balances=new Map(db.accounts.map(a=>[a.id,a.opening]))
- const asOf=today()
+ const asOf=today(),thisMonth=asOf.slice(0,7)
  for(const t of db.entries){
  if(t.date>asOf)continue
  balances.set(t.account,balances.get(t.account)+signed(t))
@@ -12285,7 +12293,7 @@ function publish(){
  dc:signed(t)>0?'Credit':'Debit',st:t.status||'Manual',ref:t.ref||'',manualOrigin:t.source==='Manual'||(!t.source&&!t.batch&&t.status==='Manual'),met:t.source||'Unspecified',_manual:true,_linked:true,
  special:!!t.loan||t.type==='Transfer'
  }))
- publishing=true;try{window.applyPulseData({accounts,rows,info:db.accounts.map(a=>({kind:a.kind,limit:a.limit/100,balance:balances.get(a.id)/100})),net:sum(db.accounts,a=>balances.get(a.id))/100,...additionalState(),assets:db.assets,loans:db.loans,upcoming:db.bills.filter(b=>b.start<=month()&&(!b.end||b.end>=month())&&b.type!=='Income'&&b.type!=='Transfer'&&b.type!=='Refund').map(b=>[b.name,b.category,b.amount/100,due(b,month()),b.id,'']),paid:db.entries.filter(t=>t.cycle===month()).map(t=>t.bill),debt:sum(db.loans,l=>l.principal)/100,investments:sum(db.assets,a=>a.value)/100},active)}finally{publishing=false;if(active)showPanel()}
+ publishing=true;try{window.applyPulseData({accounts,rows,info:db.accounts.map(a=>({kind:a.kind,limit:a.limit/100,balance:balances.get(a.id)/100})),net:sum(db.accounts,a=>balances.get(a.id))/100,...additionalState(),assets:db.assets,loans:db.loans,upcoming:db.bills.filter(b=>b.start<=thisMonth&&(!b.end||b.end>=thisMonth)&&b.type!=='Income'&&b.type!=='Transfer'&&b.type!=='Refund').map(b=>[b.name,b.category,b.amount/100,due(b,thisMonth),b.id,'']),paid:db.entries.filter(t=>t.cycle===thisMonth).map(t=>t.bill),debt:sum(db.loans,l=>l.principal)/100,investments:sum(db.assets,a=>a.value)/100},active)}finally{publishing=false;if(active)showPanel()}
 }
 function dashboardIncludes(t){
  const [lo,hi]=pRange()
@@ -12545,7 +12553,8 @@ function asStatement(a,rows,opening,closing,from,to){
  const amount=signed(r)
  running+=amount
  const list=(buckets.get(r.date+'/'+amount)||[]).filter(t=>!used.has(t.id))
- const exact=list.filter(t=>r.ref&&t.ref===r.ref||merchantKey(t.name)===merchantKey(r.name))
+ const byRef=r.ref?list.filter(t=>t.ref===r.ref):[]
+ const exact=byRef.length?byRef:list.filter(t=>(!r.ref||!t.ref)&&merchantKey(t.name)===merchantKey(r.name))
  const match=exact.length===1?exact[0]:null
  if(match)used.add(match.id)
  return {...r,running,flag:match?'Matched':list.length?'Review description or duplicate':'Missing or duplicate'}
@@ -12942,9 +12951,15 @@ function replay(forward){
  },undefined,{replay:true})
 }
 const versionName=()=> 'MC-Pulse-'+new Date().toISOString().replaceAll(':','-')+'-r'+revision+'.json'
+async function readBackupJSON(file){
+ let x
+ try{x=JSON.parse(await file.text())}catch{throw Error('Cannot read backup JSON. Keep your current ledger and try another complete backup file.')}
+ if(!x||Array.isArray(x)||typeof x!=='object')throw Error('Invalid backup structure. Choose a complete backup.')
+ return x
+}
 async function verifyBackup(){
  ask('Verify a backup',input('backup','Backup JSON','','file','required accept=".json"')+input('pass','Passphrase for encrypted file','','password',''),async f=>{
- const candidate=await unpack(JSON.parse(await f.backup.text()),f.pass)
+ const candidate=await unpack(await readBackupJSON(f.backup),f.pass)
  recordCheck(candidate)
  ask('Readable backup · no changes made',compareSnapshot(candidate)+button('Select missing records',()=>selective(candidate))+'<p>Validated the record structure and checked decryption when encrypted. Compare these counts before restoring.</p>')
  },'Check file')
@@ -13572,7 +13587,13 @@ function readStore(key){
 // Install the schema and the recovery point in one revision-checked transaction.
 async function boot(){
  storeDB=await new Promise((resolve,reject)=>{const r=indexedDB.open(portableSeed?.key||'mc-pulse-2',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
- let [x,v,u]=await Promise.all(['current','revision','previous'].map(readStore))
+ // Read one consistent snapshot even when another tab saves during launch.
+ let [x,v,u,journal]=await new Promise((resolve,reject)=>{
+ const tx=storeDB.transaction('data','readonly')
+ const requests=['current','revision','previous','journal'].map(k=>tx.objectStore('data').get(k))
+ tx.oncomplete=()=>resolve(requests.map(r=>r.result))
+ tx.onabort=()=>reject(Error('Unable to read the ledger. Reopen this profile before importing anything.'))
+ })
  revision=v||0
  const embeddedFirst=!!portableSeed&&!x
  if(embeddedFirst)x=portableSeed.data
@@ -13586,7 +13607,7 @@ async function boot(){
  await persist(u,u);x=u;previousData=good
  }
  baseSnapshot=x
- if(previousData)previousData=await snapshotBeforeLast(previousData,p)
+ if(previousData)previousData=await snapshotBeforeLast(previousData,p,journal)
  secret=p
  if(!previousData||previousData.version===2){
  const source=oldData()
@@ -13610,8 +13631,10 @@ async function boot(){
 function persist(data,undo,journal=null,reset=false){
  return new Promise((resolve,reject)=>{
  const tx=storeDB.transaction('data','readwrite'),s=tx.objectStore('data'),r=s.get('revision')
+ let conflict=false,quota=false
+ tx.addEventListener('error',e=>{if(e.target.error?.name==='QuotaExceededError')quota=true})
  r.onsuccess=()=>{
- if((r.result||0)!==revision){tx.abort();return}
+ if((r.result||0)!==revision){conflict=true;tx.abort();return}
  if(journal)s.put(journal,'journal')
  else{
  s.delete('journal')
@@ -13625,7 +13648,7 @@ function persist(data,undo,journal=null,reset=false){
  s.put(revision+1,'revision')
  }
  tx.oncomplete=()=>{revision++;resolve()}
- tx.onabort=()=>reject(Error('Save failed. Check storage or reload if another tab changed your records.'))
+ tx.onabort=()=>reject(Error(conflict?'A different tab saved changes. Reload this tab and review the latest entries before retrying.':quota||tx.error?.name==='QuotaExceededError'?'Storage full. Nothing was saved. Free space without clearing site data, then retry.':'Save interrupted. Nothing was saved. Check storage and retry.'))
  })
 }
 async function saveSnapshot(change,pass,{settings=false,restore=false,replay=false}={}){
@@ -13664,7 +13687,6 @@ let idle
 function resetIdle(){clearTimeout(idle);if(secret)idle=setTimeout(()=>location.reload(),300000)}
 for(const event of ['pointerdown','keydown','scroll'])addEventListener(event,resetIdle)
 
-
 ;
 const $=s=>root.querySelector(s),modal=$('dialog'),main=$('#tool-body')
 let page='Overview',period=month(),actions=[],hidden=false,query='',filter='',kind='',batch='',category='',range='Month'
@@ -13677,7 +13699,7 @@ const select=(key,label,list,v)=>`<label>${esc(label)}<select class="inp" name="
 const input=(key,label,v='',type='text',extra='required')=>`<label>${esc(label)}<input class="inp" type="${type}" name="${key}" value="${esc(v)}" ${extra}></label>`
 const num=(k,l,v,min=0)=>input(k,l,v,'number',`required step=".01" min="${min}"`)
 const line=(name,value='',tools='')=>`<div class="fin-row pulse-row"><span>${esc(name)}</span><strong>${fmtVisualMoney(value)}</strong>${tools}</div>`
-const block=(title,body,tool='',cls='')=>`<section class="card card-lift ${cls}"><header class="sh"><h2>${esc(title)}</h2>${tool}</header>${body||'<small>No records yet</small>'}</section>`
+const block=(title,body,tool='',cls='')=>`<section class="card card-lift ${cls}"><header class="sh"><h2 id="pulse-dialog-title" tabindex="-1">${esc(title)}</h2>${tool}</header>${body||'<small>No records yet</small>'}</section>`
 const bar=(n,d)=>`<progress max="100" value="${d>0?Math.max(0,Math.min(100,n/d*100)):0}"></progress>`
 
 function pulseToast(text,kind='info'){
@@ -13779,13 +13801,28 @@ function spendingMixCard(rows){
  }).join('')
 }
 
-function report(e){pulseToast(e?.message||e,"error")}
+function report(e){
+ const message=e?.name==='QuotaExceededError'?'Storage full. Keep site data intact, free space and retry.':String(e?.message||e)
+ const note=modal.open&&modal.querySelector('.mc-form-error')
+ if(note){note.textContent=message;note.hidden=false;note.focus();pulseToast(message,"error");return}
+ pulseToast(message,"error")
+}
 root.addEventListener('click',async e=>{let b=e.target.closest('[data-act]');if(b)try{await actions[b.dataset.act]()}catch(err){report(err)}})
 function ask(title,body,save,ok='Save',locked=false){
- modal.innerHTML=`<form><header class="modal-hdr"><h2>${esc(title)}</h2>${locked?'':button('Close',()=>modal.close())}</header>${body}<footer>${save?`<button class="btn btn-primary">${esc(ok)}</button>`:''}</footer></form>`
+ modal.innerHTML=`<form><header class="modal-hdr"><h2>${esc(title)}</h2>${locked?'':button('Close',()=>modal.close())}</header><p class="mc-form-error" hidden tabindex="-1" role="alert"></p>${body}<footer>${save?`<button class="btn btn-primary">${esc(ok)}</button>`:''}</footer></form>`
+ modal.setAttribute("aria-labelledby","pulse-dialog-title")
  modal.oncancel=e=>{if(locked)e.preventDefault()}
- modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target;try{if(save)await save(Object.fromEntries(new FormData(f)),f)}catch(err){report(err)}}
+ modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target
+ if(f.getAttribute('aria-busy')==='true')return
+ const submit=f.querySelector('footer button')
+ f.setAttribute('aria-busy','true')
+ if(submit)submit.disabled=true
+ f.querySelector('.mc-form-error').hidden=true
+ try{if(save)await save(Object.fromEntries(new FormData(f)),f)}
+ catch(err){report(err)}
+ finally{f.removeAttribute('aria-busy');if(submit)submit.disabled=false}}
  if(!modal.open)modal.showModal()
+ if(!modal.querySelector(":focus"))modal.querySelector("h2").focus({preventScroll:true})
  modal.scrollTop=0
 }
 const names={accounts:'account',entries:'transaction',bills:'recurring item',loans:'loan',assets:'investment',budgets:'monthly budget',goals:'goal',policies:'policy or document',rules:'merchant rule'}
@@ -13850,7 +13887,10 @@ function classify(n){return classifyRecord(n).category}
 
 ;
 function csv(text){
- const lines=[],sep=text.split('\n')[0].includes('\t')?'\t':','
+ text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
+ const header=text.split('\n',60).find(line=>/date|txn[ ._-]*dt/i.test(line)&&/amount|amt|debit|credit|withdraw|deposit|\bdr\b|\bcr\b/i.test(line))||text.split('\n',1)[0]
+ const fields=header.replace(/"(?:[^"]|"")*"/g,'')
+ const lines=[],sep=[',','\t',';','|'].sort((a,b)=>fields.split(b).length-fields.split(a).length)[0]
  let row=[],s='',quoted=false
  for(let i=0;i<=text.length;i++){
  const c=text[i]??'\n'
@@ -13862,6 +13902,11 @@ function csv(text){
  return lines
 }
 function parseDate(s,order='DMY',century=''){
+ const named=String(s).trim().match(/^(\d{1,2})[ ./-]+([a-z]{3})[ ./-]+(\d{4})(?:\s|$)/i)
+ if(named){
+ const n='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(named[2].toLowerCase())+1
+ return n?named[3]+'-'+String(n).padStart(2,'0')+'-'+named[1].padStart(2,'0'):''
+ }
  s=String(s).trim().split(/[ T]/)[0].replace(/[./]/g,'-')
  const m=s.match(/^(\d{1,4})-(\d{1,2})-(\d{2,4})$/)
  if(!m)return ''
@@ -13882,11 +13927,19 @@ function parseRows(rows,positive='Income',fmt={}){
  const col=re=>rows[idx].findIndex(v=>re.test(String(v).trim()))
  const date=col(/date/i),desc=col(/description|remark|merchant|particular|narration|payee/i),dr=col(/^(debit|withdrawal|dr)\b(?!\/)/i),cr=col(/^(credit|deposit|cr)\b(?!\/)/i),amt=col(/amount/i),ref=col(/reference|utr|ref no|transaction id/i),type=col(/type|cr\/dr|dr\/cr|d\/c/i)
  const bal=col(/^(running |closing )?balance/i)
- const number=v=>Number(String(v||'').replace(/INR|₹|,|cr|dr|\s/gi,''))
+ const number=v=>{
+ let text=String(v??'').trim().replace(/^(?:INR|Rs\.?|₹)\s*/i,'').replace(/−/g,'-')
+ if(!text||text==='-'||text==='—')return 0
+ const negative=/^\(.*\)$|dr\.?$/i.test(text)
+ text=text.replace(/\s*(?:cr|dr)\.?$/i,'').replace(/^\((.*)\)$/,'$1').trim()
+ if(!/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d+)?$/.test(text)&&!/^[-+]?\.\d+$/.test(text))return NaN
+ const n=Number(text.replaceAll(',',''))
+ return negative?-Math.abs(n):n
+ }
  return rows.slice(idx+1).filter(r=>r.some(Boolean)).map(r=>{
- const debit=number(r[dr]),credit=number(r[cr]),amount=debit&&credit?NaN:debit||credit||(dr<0&&cr<0?number(r[amt]):0)
- const direction=String(r[type]||r[amt]||'')
- const income=credit||!debit&&(/credit|income|\bcr\b/i.test(direction)||positive!=='Expense'&&amount>0&&!/debit|expense|\bdr\b/i.test(direction))
+ const debit=number(r[dr]),credit=number(r[cr]),amount=!Number.isFinite(debit)||!Number.isFinite(credit)||debit&&credit?NaN:debit||credit||(dr<0&&cr<0?number(r[amt]):0)
+ const direction=String(r[type]||r[amt]||'').trim()
+ const income=credit||!debit&&(/credit|income|^c$|\bcr\b/i.test(direction)||positive!=='Expense'&&amount>0&&!/debit|expense|^d$|\bdr\b/i.test(direction))
  return {...(bal>=0&&String(r[bal]??"").trim()&&Number.isFinite(number(r[bal]))?{runningBalance:cents(number(r[bal]))}:{}),...sourceDate(r[date],fmt),name:String(r[desc]||''),amount:cents(Math.abs(amount)),type:types.includes(direction)?direction:income?'Income':'Expense',note:String(r[col(/^(account|card)( number| no\.?)?$/i)]||''),ref:String(r[ref]||'')}
  })
 }
@@ -13932,7 +13985,7 @@ async function readStatement(file,account,fmt){
 function importFile(){
  if(!db.accounts.length)return edit('accounts')
  ask('Review statement',select('account','Post to',accList())+dateChoice()+input('file','CSV, tab-separated text, Excel (choose a sheet), text PDF or old JSON','','file','required accept=".csv,.txt,.xls,.xlsx,.pdf,.json"')+'<p>Import one account at a time. Confirm the date order above. Unsigned positive amounts default to income. PDF detection is approximate and may miss rows or misread directions. JSON files open the full backup preview.</p>',async f=>{
- if(/\\.json$/i.test(f.file.name))return restore(JSON.parse(await f.file.text()))
+ if(/\\.json$/i.test(f.file.name))return restore(await readBackupJSON(f.file))
  const rows=await statement(f.file,f.account,{order:f.order})
  if(!rows.length)throw Error('No readable entries. Try exporting CSV.')
  const batch=id(),review=rows.map(t=>{
@@ -14163,7 +14216,7 @@ function planner(){
  list('goals',(g,a)=>{const m=Math.max(1,(+g.date.slice(0,4)-Number(month().slice(0,4)))*12+Number(g.date.slice(5,7))-Number(month().slice(-2)));return line(g.name+' · '+g.date,money(g.saved)+' / '+money(g.target),a)+bar(g.saved,g.target)+line('Monthly saving needed',money(Math.ceil(Math.max(0,g.target-g.saved)/m)))})+
  list('loans',(l,a)=>line(l.name+' · '+l.rate+'%',money(l.principal),a)+button('Schedule',()=>payoff(l))+button('Pay',()=>payLoan(l)))+block('Debt strategy','<p>Compare paying the smallest loan first with prioritising the highest interest rate.</p>',button('Compare',strategy))
 }
-function restoreFile(){ask('Restore Pulse 2',input('backup','JSON file','','file','required accept=".json"'),async f=>restore(JSON.parse(await f.backup.text())),'Preview')}
+function restoreFile(){ask('Restore Pulse 2',input('backup','JSON file','','file','required accept=".json"'),async f=>restore(await readBackupJSON(f.backup)),'Preview')}
 function showNotices(){
  ask('Licenses & privacy',document.getElementById('pulse-notices').innerHTML)
 }
@@ -14667,8 +14720,8 @@ function advance(d,delta){
  }
  return validate(next)
 }
-async function snapshotBeforeLast(x,p){
- const log=await readStore('journal')
+async function snapshotBeforeLast(x,p,log){
+ if(log===undefined&&arguments.length<3)log=await readStore('journal')
  if(!log?.list?.length)return x
  if(log.end!==revision)throw Error('Different app version changed this database. Export from the latest version first.')
  patches=log.list
@@ -14990,7 +15043,7 @@ function checkSequence(rows){
  return {bad,checked}
 }
 function bankRows(rows){
- const synonyms=[[/^(txn|tran|trans|posting|transaction|value)\s*(dt|date)$/i,'Date'],[/^(details|transaction details|particulars|description of transaction|transaction remarks|transaction description|narrative|transaction particulars)$/i,'Description'],[/^(withdrawals?|withdrawal amount|debit amount|amount dr|dr amount|debit amt)$/i,'Debit'],[/^(deposits?|deposit amount|credit amount|amount cr|cr amount|credit amt)$/i,'Credit'],[/^(closing bal|available balance|balance after transaction|running bal|bal)$/i,'Balance'],[/^(txn amt|amt|transaction amount)$/i,'Amount'],[/^(chq ref no|ref no|reference number|utr no)$/i,'Reference']]
+ const synonyms=[[/^(?:dr cr|cr dr|d c|c d|credit debit|debit credit|transaction type|txn type|debit credit indicator)$/,'Type'],[/^(?:transaction particulars|txn narrative|txn description|transaction narration|payment details|transaction details|transaction remarks)$/,'Description'],[/^(?:book date|booking date|posted on|transaction posted date)$/,'Date'],[/^(?:dr|debit value|withdrawal amt)$/,'Debit'],[/^(?:cr|credit value|deposit amt)$/,'Credit'],[/^(?:running balance|closing balance|ledger balance|bal amt)$/,'Balance'],[/^(?:txn ref|txn ref no|transaction reference|utr number)$/,'Reference'],[/^(txn|tran|trans|posting|transaction|value)\s*(dt|date)$/i,'Date'],[/^(details|transaction details|particulars|description of transaction|transaction remarks|transaction description|narrative|transaction particulars)$/i,'Description'],[/^(withdrawals?|withdrawal amount|debit amount|amount dr|dr amount|debit amt)$/i,'Debit'],[/^(deposits?|deposit amount|credit amount|amount cr|cr amount|credit amt)$/i,'Credit'],[/^(closing bal|available balance|balance after transaction|running bal|bal)$/i,'Balance'],[/^(txn amt|amt|transaction amount)$/i,'Amount'],[/^(chq ref no|ref no|reference number|utr no)$/i,'Reference']]
  const clean=s=>String(s||'').toLowerCase().replace(/\b(inr|rs)\b|[^a-z0-9]/g,' ').replace(/\s+/g,' ').trim()
  for(let i=0;i<Math.min(60,rows.length);i++){
  const head=rows[i].map(s=>synonyms.find(([re])=>re.test(clean(s)))?.[1]||s)
@@ -15081,7 +15134,6 @@ async function workbookRows(file){
  return XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[index]],{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''})
  }finally{worker?.terminate();URL.revokeObjectURL(url)}
 }
-
 
 function filterManual(root){
  const field=root.querySelector('input'),items=[...root.querySelectorAll('details')]
@@ -15556,6 +15608,16 @@ function addHomeControls(launch){
  const help=add('?',()=>{showDesk('Display');topicHelp('Simple and Advanced')},'mc-help')
  help.setAttribute('aria-label','Help with Home')
  launch.append(row)
+ if(!db.accounts.length||!db.entries.length){
+ const steps=document.createElement('details')
+ steps.className='mc-first-steps'
+ const next=db.accounts.length?'Record a payment':'Set up your first account'
+ steps.innerHTML='<summary>Getting started · '+next+'</summary><p>1. Enter the balance immediately before your first payment. Use a nickname and only the last four digits.</p><p>2. Add an expense or review a statement. A ₹450 meal from ₹5,000 leaves ₹4,550.</p><p>3. Check the balance and verify a saved backup before changing devices.</p>'
+ const link=(label,action)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;b.onclick=()=>{showDesk('Import');action()};steps.append(b)}
+ if(!db.accounts.length)link('Create account',()=>edit('accounts'))
+ else{link('Record payment',()=>edit('entries'));link('Check statement',compatibilityCheck)}
+ launch.append(steps)
+ }
 }
 function topicHelp(title){
  openManual()

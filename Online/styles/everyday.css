@@ -23,3 +23,10 @@
 @media(max-width:600px){.mc-home-controls .btn{font-size:12px;min-height:38px;padding:7px 10px}.mc-health{margin-inline-start:0}.mc-home-controls{justify-content:center}.mc-home-controls .mc-help{margin-inline-start:auto}}
 
 #app.mc-simple .cc-themes{display:none}
+
+.mc-first-steps{flex:1 0 100%;font-size:.92rem;line-height:1.55}
+.mc-first-steps summary{cursor:pointer;font-weight:650;padding:8px 2px}
+.mc-first-steps .btn{margin:2px 6px 4px 0}
+.mc-form-error:not([hidden]){padding:12px;border-inline-start:3px solid currentColor;background:var(--rail);border-radius:12px}
+#pulse-tools :is(button,summary,input,select,textarea):focus-visible,.mc-home-controls button:focus-visible,.mc-first-steps :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.flow-window .cf-group:focus-visible rect:first-child{stroke:currentColor!important;stroke-width:2;stroke-opacity:1}

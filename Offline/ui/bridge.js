@@ -4,7 +4,7 @@ function publish(){
  useLook()
  const accounts=accList(),labels=new Map(accounts)
  const balances=new Map(db.accounts.map(a=>[a.id,a.opening]))
- const asOf=today()
+ const asOf=today(),thisMonth=asOf.slice(0,7)
  for(const t of db.entries){
  if(t.date>asOf)continue
  balances.set(t.account,balances.get(t.account)+signed(t))
@@ -16,7 +16,7 @@ function publish(){
  dc:signed(t)>0?'Credit':'Debit',st:t.status||'Manual',ref:t.ref||'',manualOrigin:t.source==='Manual'||(!t.source&&!t.batch&&t.status==='Manual'),met:t.source||'Unspecified',_manual:true,_linked:true,
  special:!!t.loan||t.type==='Transfer'
  }))
- publishing=true;try{window.applyPulseData({accounts,rows,info:db.accounts.map(a=>({kind:a.kind,limit:a.limit/100,balance:balances.get(a.id)/100})),net:sum(db.accounts,a=>balances.get(a.id))/100,...additionalState(),assets:db.assets,loans:db.loans,upcoming:db.bills.filter(b=>b.start<=month()&&(!b.end||b.end>=month())&&b.type!=='Income'&&b.type!=='Transfer'&&b.type!=='Refund').map(b=>[b.name,b.category,b.amount/100,due(b,month()),b.id,'']),paid:db.entries.filter(t=>t.cycle===month()).map(t=>t.bill),debt:sum(db.loans,l=>l.principal)/100,investments:sum(db.assets,a=>a.value)/100},active)}finally{publishing=false;if(active)showPanel()}
+ publishing=true;try{window.applyPulseData({accounts,rows,info:db.accounts.map(a=>({kind:a.kind,limit:a.limit/100,balance:balances.get(a.id)/100})),net:sum(db.accounts,a=>balances.get(a.id))/100,...additionalState(),assets:db.assets,loans:db.loans,upcoming:db.bills.filter(b=>b.start<=thisMonth&&(!b.end||b.end>=thisMonth)&&b.type!=='Income'&&b.type!=='Transfer'&&b.type!=='Refund').map(b=>[b.name,b.category,b.amount/100,due(b,thisMonth),b.id,'']),paid:db.entries.filter(t=>t.cycle===thisMonth).map(t=>t.bill),debt:sum(db.loans,l=>l.principal)/100,investments:sum(db.assets,a=>a.value)/100},active)}finally{publishing=false;if(active)showPanel()}
 }
 function dashboardIncludes(t){
  const [lo,hi]=pRange()

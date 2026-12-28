@@ -24,7 +24,7 @@ function checkSequence(rows){
  return {bad,checked}
 }
 function bankRows(rows){
- const synonyms=[[/^(txn|tran|trans|posting|transaction|value)\s*(dt|date)$/i,'Date'],[/^(details|transaction details|particulars|description of transaction|transaction remarks|transaction description|narrative|transaction particulars)$/i,'Description'],[/^(withdrawals?|withdrawal amount|debit amount|amount dr|dr amount|debit amt)$/i,'Debit'],[/^(deposits?|deposit amount|credit amount|amount cr|cr amount|credit amt)$/i,'Credit'],[/^(closing bal|available balance|balance after transaction|running bal|bal)$/i,'Balance'],[/^(txn amt|amt|transaction amount)$/i,'Amount'],[/^(chq ref no|ref no|reference number|utr no)$/i,'Reference']]
+ const synonyms=[[/^(?:dr cr|cr dr|d c|c d|credit debit|debit credit|transaction type|txn type|debit credit indicator)$/,'Type'],[/^(?:transaction particulars|txn narrative|txn description|transaction narration|payment details|transaction details|transaction remarks)$/,'Description'],[/^(?:book date|booking date|posted on|transaction posted date)$/,'Date'],[/^(?:dr|debit value|withdrawal amt)$/,'Debit'],[/^(?:cr|credit value|deposit amt)$/,'Credit'],[/^(?:running balance|closing balance|ledger balance|bal amt)$/,'Balance'],[/^(?:txn ref|txn ref no|transaction reference|utr number)$/,'Reference'],[/^(txn|tran|trans|posting|transaction|value)\s*(dt|date)$/i,'Date'],[/^(details|transaction details|particulars|description of transaction|transaction remarks|transaction description|narrative|transaction particulars)$/i,'Description'],[/^(withdrawals?|withdrawal amount|debit amount|amount dr|dr amount|debit amt)$/i,'Debit'],[/^(deposits?|deposit amount|credit amount|amount cr|cr amount|credit amt)$/i,'Credit'],[/^(closing bal|available balance|balance after transaction|running bal|bal)$/i,'Balance'],[/^(txn amt|amt|transaction amount)$/i,'Amount'],[/^(chq ref no|ref no|reference number|utr no)$/i,'Reference']]
  const clean=s=>String(s||'').toLowerCase().replace(/\b(inr|rs)\b|[^a-z0-9]/g,' ').replace(/\s+/g,' ').trim()
  for(let i=0;i<Math.min(60,rows.length);i++){
  const head=rows[i].map(s=>synonyms.find(([re])=>re.test(clean(s)))?.[1]||s)
@@ -115,4 +115,3 @@ async function workbookRows(file){
  return XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[index]],{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''})
  }finally{worker?.terminate();URL.revokeObjectURL(url)}
 }
-

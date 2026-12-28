@@ -101,7 +101,7 @@ function installMotion(){
  function schedule(){
  if(!frame&&!reduce.matches&&motionStats.mode!=='reduced')frame=onFrame(paint)
  }
- let prevY=scrollY,prevTime=0,drift=0
+ let prevY=scrollY,prevTime=0,drift=0,nativeHome=false,hero,water,lastWave
  function paint(now){
  frame=0
  if(reduce.matches||motionStats.mode==='reduced')return
@@ -124,18 +124,19 @@ function installMotion(){
  geometry.set(node,item)
  return Object.assign(item,{top,height,range})
  })
- const nativeHome=timeline&&!active&&S.tab==='home'&&items.length<=32
- for(const item of items)syncTrack(item,nativeHome)
+ nativeHome=timeline&&!active&&S.tab==='home'&&items.length<=32
+ hero=items.find(i=>i.node.classList.contains('pulse-hero'))
+ water=hero?.node.querySelector('.glass-current svg');lastWave=null
+ for(const item of items)syncTrack(item,nativeHome&&item.top<scrollY+bottom*3&&item.top+item.height>scrollY-bottom*2)
  }
  const y=Math.max(0,scrollY)
  const elapsed=Math.max(8,Math.min(64,now-prevTime))
  const velocity=Math.max(-2,Math.min(2,(y-prevY)/elapsed))
  prevTime=now;prevY=y
  drift+=(velocity-drift)*(1-Math.exp(-elapsed/66))
- const hero=items.find(i=>i.node.classList.contains('pulse-hero'))
  if(hero&&hero.top+hero.height>=y){
- const water=hero.node.querySelector('.glass-current svg')
- if(water)water.style.transform=motionStats.saving?'scale(1.1772)':'translate3d(0,'+Math.min(9,Math.max(-9,(y-hero.top)*.022+drift*2)).toFixed(2)+'px,0) scale(1.1772)'
+ const wave=motionStats.saving?'scale(1.1772)':'translate3d(0,'+Math.min(9,Math.max(-9,(y-hero.top)*.022+drift*2)).toFixed(2)+'px,0) scale(1.1772)'
+ if(water&&wave!==lastWave){water.style.transform=wave;lastWave=wave}
  if(Math.abs(drift)>.03&&!motionStats.saving)schedule()
  }
  for(const item of items){
@@ -144,7 +145,8 @@ function installMotion(){
  if(item.nearby!==nearby){
  item.nearby=nearby
  node.classList.toggle('within-reach',nearby)
- if(nearby)prepareNearby()
+ if(nearby){if(nativeHome&&!item.track)syncTrack(item,true);prepareNearby()}
+ else if(item.track)retire(item)
  }
  if(item.track)continue
  const incoming=Math.max(bottom+y-top,range-(maxY-y))
@@ -210,4 +212,3 @@ function installMotion(){
  reduce.addEventListener('change',refresh)
  refresh()
 }
-

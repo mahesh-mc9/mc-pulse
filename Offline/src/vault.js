@@ -25,8 +25,8 @@ function advance(d,delta){
  }
  return validate(next)
 }
-async function snapshotBeforeLast(x,p){
- const log=await readStore('journal')
+async function snapshotBeforeLast(x,p,log){
+ if(log===undefined&&arguments.length<3)log=await readStore('journal')
  if(!log?.list?.length)return x
  if(log.end!==revision)throw Error('Different app version changed this database. Export from the latest version first.')
  patches=log.list

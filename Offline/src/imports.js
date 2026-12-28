@@ -1,5 +1,8 @@
 function csv(text){
- const lines=[],sep=text.split('\n')[0].includes('\t')?'\t':','
+ text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
+ const header=text.split('\n',60).find(line=>/date|txn[ ._-]*dt/i.test(line)&&/amount|amt|debit|credit|withdraw|deposit|\bdr\b|\bcr\b/i.test(line))||text.split('\n',1)[0]
+ const fields=header.replace(/"(?:[^"]|"")*"/g,'')
+ const lines=[],sep=[',','\t',';','|'].sort((a,b)=>fields.split(b).length-fields.split(a).length)[0]
  let row=[],s='',quoted=false
  for(let i=0;i<=text.length;i++){
  const c=text[i]??'\n'
@@ -11,6 +14,11 @@ function csv(text){
  return lines
 }
 function parseDate(s,order='DMY',century=''){
+ const named=String(s).trim().match(/^(\d{1,2})[ ./-]+([a-z]{3})[ ./-]+(\d{4})(?:\s|$)/i)
+ if(named){
+ const n='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(named[2].toLowerCase())+1
+ return n?named[3]+'-'+String(n).padStart(2,'0')+'-'+named[1].padStart(2,'0'):''
+ }
  s=String(s).trim().split(/[ T]/)[0].replace(/[./]/g,'-')
  const m=s.match(/^(\d{1,4})-(\d{1,2})-(\d{2,4})$/)
  if(!m)return ''
@@ -31,11 +39,19 @@ function parseRows(rows,positive='Income',fmt={}){
  const col=re=>rows[idx].findIndex(v=>re.test(String(v).trim()))
  const date=col(/date/i),desc=col(/description|remark|merchant|particular|narration|payee/i),dr=col(/^(debit|withdrawal|dr)\b(?!\/)/i),cr=col(/^(credit|deposit|cr)\b(?!\/)/i),amt=col(/amount/i),ref=col(/reference|utr|ref no|transaction id/i),type=col(/type|cr\/dr|dr\/cr|d\/c/i)
  const bal=col(/^(running |closing )?balance/i)
- const number=v=>Number(String(v||'').replace(/INR|₹|,|cr|dr|\s/gi,''))
+ const number=v=>{
+ let text=String(v??'').trim().replace(/^(?:INR|Rs\.?|₹)\s*/i,'').replace(/−/g,'-')
+ if(!text||text==='-'||text==='—')return 0
+ const negative=/^\(.*\)$|dr\.?$/i.test(text)
+ text=text.replace(/\s*(?:cr|dr)\.?$/i,'').replace(/^\((.*)\)$/,'$1').trim()
+ if(!/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d+)?$/.test(text)&&!/^[-+]?\.\d+$/.test(text))return NaN
+ const n=Number(text.replaceAll(',',''))
+ return negative?-Math.abs(n):n
+ }
  return rows.slice(idx+1).filter(r=>r.some(Boolean)).map(r=>{
- const debit=number(r[dr]),credit=number(r[cr]),amount=debit&&credit?NaN:debit||credit||(dr<0&&cr<0?number(r[amt]):0)
- const direction=String(r[type]||r[amt]||'')
- const income=credit||!debit&&(/credit|income|\bcr\b/i.test(direction)||positive!=='Expense'&&amount>0&&!/debit|expense|\bdr\b/i.test(direction))
+ const debit=number(r[dr]),credit=number(r[cr]),amount=!Number.isFinite(debit)||!Number.isFinite(credit)||debit&&credit?NaN:debit||credit||(dr<0&&cr<0?number(r[amt]):0)
+ const direction=String(r[type]||r[amt]||'').trim()
+ const income=credit||!debit&&(/credit|income|^c$|\bcr\b/i.test(direction)||positive!=='Expense'&&amount>0&&!/debit|expense|^d$|\bdr\b/i.test(direction))
  return {...(bal>=0&&String(r[bal]??"").trim()&&Number.isFinite(number(r[bal]))?{runningBalance:cents(number(r[bal]))}:{}),...sourceDate(r[date],fmt),name:String(r[desc]||''),amount:cents(Math.abs(amount)),type:types.includes(direction)?direction:income?'Income':'Expense',note:String(r[col(/^(account|card)( number| no\.?)?$/i)]||''),ref:String(r[ref]||'')}
  })
 }
@@ -81,7 +97,7 @@ async function readStatement(file,account,fmt){
 function importFile(){
  if(!db.accounts.length)return edit('accounts')
  ask('Review statement',select('account','Post to',accList())+dateChoice()+input('file','CSV, tab-separated text, Excel (choose a sheet), text PDF or old JSON','','file','required accept=".csv,.txt,.xls,.xlsx,.pdf,.json"')+'<p>Import one account at a time. Confirm the date order above. Unsigned positive amounts default to income. PDF detection is approximate and may miss rows or misread directions. JSON files open the full backup preview.</p>',async f=>{
- if(/\\.json$/i.test(f.file.name))return restore(JSON.parse(await f.file.text()))
+ if(/\\.json$/i.test(f.file.name))return restore(await readBackupJSON(f.file))
  const rows=await statement(f.file,f.account,{order:f.order})
  if(!rows.length)throw Error('No readable entries. Try exporting CSV.')
  const batch=id(),review=rows.map(t=>{

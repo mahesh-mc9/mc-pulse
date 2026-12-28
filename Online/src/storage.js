@@ -21,7 +21,13 @@ function readStore(key){
 // Install the schema and the recovery point in one revision-checked transaction.
 async function boot(){
  storeDB=await new Promise((resolve,reject)=>{const r=indexedDB.open(portableSeed?.key||'mc-pulse-online-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
- let [x,v,u]=await Promise.all(['current','revision','previous'].map(readStore))
+ // Read one consistent snapshot even when another tab saves during launch.
+ let [x,v,u,journal]=await new Promise((resolve,reject)=>{
+ const tx=storeDB.transaction('data','readonly')
+ const requests=['current','revision','previous','journal'].map(k=>tx.objectStore('data').get(k))
+ tx.oncomplete=()=>resolve(requests.map(r=>r.result))
+ tx.onabort=()=>reject(Error('Unable to read the ledger. Reopen this profile before importing anything.'))
+ })
  revision=v||0
  const embeddedFirst=!!portableSeed&&!x
  if(embeddedFirst)x=portableSeed.data
@@ -35,7 +41,7 @@ async function boot(){
  await persist(u,u);x=u;previousData=good
  }
  baseSnapshot=x
- if(previousData)previousData=await snapshotBeforeLast(previousData,p)
+ if(previousData)previousData=await snapshotBeforeLast(previousData,p,journal)
  secret=p
  if(!previousData||previousData.version===2){
  const source={}
@@ -59,8 +65,10 @@ async function boot(){
 function persist(data,undo,journal=null,reset=false){
  return new Promise((resolve,reject)=>{
  const tx=storeDB.transaction('data','readwrite'),s=tx.objectStore('data'),r=s.get('revision')
+ let conflict=false,quota=false
+ tx.addEventListener('error',e=>{if(e.target.error?.name==='QuotaExceededError')quota=true})
  r.onsuccess=()=>{
- if((r.result||0)!==revision){tx.abort();return}
+ if((r.result||0)!==revision){conflict=true;tx.abort();return}
  if(journal)s.put(journal,'journal')
  else{
  s.delete('journal')
@@ -74,7 +82,7 @@ function persist(data,undo,journal=null,reset=false){
  s.put(revision+1,'revision')
  }
  tx.oncomplete=()=>{revision++;resolve()}
- tx.onabort=()=>reject(Error('Save failed. Check storage or reload if another tab changed your records.'))
+ tx.onabort=()=>reject(Error(conflict?'A different tab saved changes. Reload this tab and review the latest entries before retrying.':quota||tx.error?.name==='QuotaExceededError'?'Storage full. Nothing was saved. Free space without clearing site data, then retry.':'Save interrupted. Nothing was saved. Check storage and retry.'))
  })
 }
 async function saveSnapshot(change,pass,{settings=false,restore=false,replay=false}={}){
@@ -124,4 +132,3 @@ function syncCloud(push){
 let idle
 function resetIdle(){clearTimeout(idle);if(secret)idle=setTimeout(()=>location.reload(),300000)}
 for(const event of ['pointerdown','keydown','scroll'])addEventListener(event,resetIdle)
-

@@ -92,9 +92,15 @@ function replay(forward){
  },undefined,{replay:true})
 }
 const versionName=()=> 'MC-Pulse-'+new Date().toISOString().replaceAll(':','-')+'-r'+revision+'.json'
+async function readBackupJSON(file){
+ let x
+ try{x=JSON.parse(await file.text())}catch{throw Error('Cannot read backup JSON. Keep your current ledger and try another complete backup file.')}
+ if(!x||Array.isArray(x)||typeof x!=='object')throw Error('Invalid backup structure. Choose a complete backup.')
+ return x
+}
 async function verifyBackup(){
  ask('Verify a backup',input('backup','Backup JSON','','file','required accept=".json"')+input('pass','Passphrase for encrypted file','','password',''),async f=>{
- const candidate=await unpack(JSON.parse(await f.backup.text()),f.pass)
+ const candidate=await unpack(await readBackupJSON(f.backup),f.pass)
  recordCheck(candidate)
  ask('Readable backup · no changes made',compareSnapshot(candidate)+button('Select missing records',()=>selective(candidate))+'<p>Validated the record structure and checked decryption when encrypted. Compare these counts before restoring.</p>')
  },'Check file')

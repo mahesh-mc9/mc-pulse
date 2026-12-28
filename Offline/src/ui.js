@@ -9,7 +9,7 @@ const select=(key,label,list,v)=>`<label>${esc(label)}<select class="inp" name="
 const input=(key,label,v='',type='text',extra='required')=>`<label>${esc(label)}<input class="inp" type="${type}" name="${key}" value="${esc(v)}" ${extra}></label>`
 const num=(k,l,v,min=0)=>input(k,l,v,'number',`required step=".01" min="${min}"`)
 const line=(name,value='',tools='')=>`<div class="fin-row pulse-row"><span>${esc(name)}</span><strong>${fmtVisualMoney(value)}</strong>${tools}</div>`
-const block=(title,body,tool='',cls='')=>`<section class="card card-lift ${cls}"><header class="sh"><h2>${esc(title)}</h2>${tool}</header>${body||'<small>No records yet</small>'}</section>`
+const block=(title,body,tool='',cls='')=>`<section class="card card-lift ${cls}"><header class="sh"><h2 id="pulse-dialog-title" tabindex="-1">${esc(title)}</h2>${tool}</header>${body||'<small>No records yet</small>'}</section>`
 const bar=(n,d)=>`<progress max="100" value="${d>0?Math.max(0,Math.min(100,n/d*100)):0}"></progress>`
 
 function pulseToast(text,kind='info'){
@@ -111,13 +111,28 @@ function spendingMixCard(rows){
  }).join('')
 }
 
-function report(e){pulseToast(e?.message||e,"error")}
+function report(e){
+ const message=e?.name==='QuotaExceededError'?'Storage full. Keep site data intact, free space and retry.':String(e?.message||e)
+ const note=modal.open&&modal.querySelector('.mc-form-error')
+ if(note){note.textContent=message;note.hidden=false;note.focus();pulseToast(message,"error");return}
+ pulseToast(message,"error")
+}
 root.addEventListener('click',async e=>{let b=e.target.closest('[data-act]');if(b)try{await actions[b.dataset.act]()}catch(err){report(err)}})
 function ask(title,body,save,ok='Save',locked=false){
- modal.innerHTML=`<form><header class="modal-hdr"><h2>${esc(title)}</h2>${locked?'':button('Close',()=>modal.close())}</header>${body}<footer>${save?`<button class="btn btn-primary">${esc(ok)}</button>`:''}</footer></form>`
+ modal.innerHTML=`<form><header class="modal-hdr"><h2>${esc(title)}</h2>${locked?'':button('Close',()=>modal.close())}</header><p class="mc-form-error" hidden tabindex="-1" role="alert"></p>${body}<footer>${save?`<button class="btn btn-primary">${esc(ok)}</button>`:''}</footer></form>`
+ modal.setAttribute("aria-labelledby","pulse-dialog-title")
  modal.oncancel=e=>{if(locked)e.preventDefault()}
- modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target;try{if(save)await save(Object.fromEntries(new FormData(f)),f)}catch(err){report(err)}}
+ modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target
+ if(f.getAttribute('aria-busy')==='true')return
+ const submit=f.querySelector('footer button')
+ f.setAttribute('aria-busy','true')
+ if(submit)submit.disabled=true
+ f.querySelector('.mc-form-error').hidden=true
+ try{if(save)await save(Object.fromEntries(new FormData(f)),f)}
+ catch(err){report(err)}
+ finally{f.removeAttribute('aria-busy');if(submit)submit.disabled=false}}
  if(!modal.open)modal.showModal()
+ if(!modal.querySelector(":focus"))modal.querySelector("h2").focus({preventScroll:true})
  modal.scrollTop=0
 }
 const names={accounts:'account',entries:'transaction',bills:'recurring item',loans:'loan',assets:'investment',budgets:'monthly budget',goals:'goal',policies:'policy or document',rules:'merchant rule'}

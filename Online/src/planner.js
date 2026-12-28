@@ -50,7 +50,7 @@ function planner(){
  list('goals',(g,a)=>{const m=Math.max(1,(+g.date.slice(0,4)-Number(month().slice(0,4)))*12+Number(g.date.slice(5,7))-Number(month().slice(-2)));return line(g.name+' · '+g.date,money(g.saved)+' / '+money(g.target),a)+bar(g.saved,g.target)+line('Monthly saving needed',money(Math.ceil(Math.max(0,g.target-g.saved)/m)))})+
  list('loans',(l,a)=>line(l.name+' · '+l.rate+'%',money(l.principal),a)+button('Schedule',()=>payoff(l))+button('Pay',()=>payLoan(l)))+block('Debt strategy','<p>Compare paying the smallest loan first with prioritising the highest interest rate.</p>',button('Compare',strategy))
 }
-function restoreFile(){ask('Restore Pulse 2',input('backup','JSON file','','file','required accept=".json"'),async f=>restore(JSON.parse(await f.backup.text())),'Preview')}
+function restoreFile(){ask('Restore Pulse 2',input('backup','JSON file','','file','required accept=".json"'),async f=>restore(await readBackupJSON(f.backup)),'Preview')}
 function showNotices(){
  ask('Licenses & privacy',document.getElementById('pulse-notices').innerHTML)
 }

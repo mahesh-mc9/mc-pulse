@@ -2,10 +2,12 @@
 
 [Download the latest release](https://github.com/mahesh-mc9/mc-pulse/releases/latest) · [Upgrade safely](docs/HANDBOOK.md#moving-to-a-new-file) · [Test results](docs/TESTING.md)
 
-## Unreleased
+## [v1.2.1](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.2.1)
 
-- Added a repeatable immediate-scroll diagnostic for both editions.
-- Updated first-use instructions, feature navigation, troubleshooting, contributor guidance and policy summaries. The tagged v1.2.0 downloads remain unchanged.
+- Reduce repeated dashboard work and initialize ledger reads together.
+- Improve statement parsing, keyboard chart navigation and first-use guidance.
+- Keep failed saves and backup recovery understandable.
+- The tagged v1.2.0 downloads remain unchanged. Physical phone validation remains outstanding.
 
 ## [v1.2.0](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.2.0)
 

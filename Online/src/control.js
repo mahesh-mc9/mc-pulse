@@ -127,7 +127,8 @@ function asStatement(a,rows,opening,closing,from,to){
  const amount=signed(r)
  running+=amount
  const list=(buckets.get(r.date+'/'+amount)||[]).filter(t=>!used.has(t.id))
- const exact=list.filter(t=>r.ref&&t.ref===r.ref||merchantKey(t.name)===merchantKey(r.name))
+ const byRef=r.ref?list.filter(t=>t.ref===r.ref):[]
+ const exact=byRef.length?byRef:list.filter(t=>(!r.ref||!t.ref)&&merchantKey(t.name)===merchantKey(r.name))
  const match=exact.length===1?exact[0]:null
  if(match)used.add(match.id)
  return {...r,running,flag:match?'Matched':list.length?'Review description or duplicate':'Missing or duplicate'}

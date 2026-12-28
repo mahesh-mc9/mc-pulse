@@ -630,11 +630,11 @@ function inspectFlow(group){
  stats[1].textContent=inr(Number(group.dataset.out),2)
 }
 function flowKey(e,g){
- const steps={ArrowLeft:-1,ArrowRight:1,Enter:0,' ':0}
+ const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1,Home:0,End:0,Enter:0,' ':0}
  if(!Object.hasOwn(steps,e.key))return
  e.preventDefault()
  const groups=[...g.closest('svg').querySelectorAll('.cf-group')]
- const next=groups[groups.indexOf(g)+steps[e.key]]
+ const next=e.key==='Home'?groups[0]:e.key==='End'?groups.at(-1):groups[groups.indexOf(g)+steps[e.key]]
  if(next){next.focus({preventScroll:true});inspectFlow(next)}
 }
 
@@ -690,7 +690,7 @@ const gid='dcfHome';
           <text x="${px.toFixed(1)}" y="${Math.max(11, py - 1).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${peakType==='in'?'#059669':'#007aff'}">${k(peakVal)}</text>`;
         }
         const xIn = hO ? cx - bw - 1.2 : cx - bw/2, xOut = hI ? cx + 1.2 : cx - bw/2;
-        bars += `<g class="cf-group" tabindex="0" role="button" aria-label="${fmtDay(x.d)}" aria-pressed="${isSel}" data-day="${x.d}" data-count="${x.cnt}" data-in="${x.inc}" data-out="${x.out}" onclick="inspectFlow(this)" onkeydown="flowKey(event,this)">
+        bars += `<g class="cf-group" tabindex="0" role="button" aria-label="${fmtDay(x.d)} · Money in ${inr(x.inc,2)} · Money out ${inr(x.out,2)} · ${flowSummary(x.inc,x.out,x.cnt)}" aria-pressed="${isSel}" data-day="${x.d}" data-count="${x.cnt}" data-in="${x.inc}" data-out="${x.out}" onclick="inspectFlow(this)" onkeydown="flowKey(event,this)">
           <rect x="${(cx - slot/2 + 2.5).toFixed(1)}" y="${pT}" width="${(slot - 5).toFixed(1)}" height="${pH}" rx="10" fill="${isSel ? 'var(--primary)' : 'var(--ios-inset)'}" fill-opacity="${isSel ? '0.13' : '0.45'}" stroke="${isSel ? 'var(--primary)' : 'none'}" stroke-opacity="0.32" stroke-width="1"/>
           ${hI > 0 ? `<rect x="${xIn.toFixed(1)}" y="${yI.toFixed(1)}" width="${bw.toFixed(1)}" height="${hI.toFixed(1)}" rx="${rx}" fill="url(#${gid}in)"/>
           <rect x="${(xIn + 1).toFixed(1)}" y="${(yI + 1).toFixed(1)}" width="${(bw * 0.42).toFixed(1)}" height="${Math.max(2, hI - 2).toFixed(1)}" rx="${(bw * 0.2).toFixed(1)}" fill="url(#${gid}shine)"/>` : ''}
@@ -712,7 +712,7 @@ const gid='dcfHome';
         </div>
       </div>`;
 
-      return `<div class="flow-window">${legBar}<div style="width:100%;overflow:hidden"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible">${defs}${grid}${bars}</svg></div><div class="flow-choice"><span aria-live="polite">Selected · <strong>${fmtDay(activeDay)}</strong><small class="flow-net">${flowSummary(ser.at(-1).inc,ser.at(-1).out,ser.at(-1).cnt)}</small></span><button class="flow-open" data-day="${activeDay}" onclick="setDay(this.dataset.day);window.scrollTo(0,0)">Open day →</button></div></div>`;
+      return `<div class="flow-window" role="group" aria-label="Daily cash flow. Use the arrows, Home or End to inspect dates.">${legBar}<div style="width:100%;overflow:hidden"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible">${defs}${grid}${bars}</svg></div><div class="flow-choice"><span aria-live="polite">Selected · <strong>${fmtDay(activeDay)}</strong><small class="flow-net">${flowSummary(ser.at(-1).inc,ser.at(-1).out,ser.at(-1).cnt)}</small></span><button class="flow-open" data-day="${activeDay}" onclick="setDay(this.dataset.day);window.scrollTo(0,0)">Open day →</button></div></div>`;
     }
 
     function pRange(p = S.period) {
