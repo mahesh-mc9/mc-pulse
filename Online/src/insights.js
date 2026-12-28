@@ -47,7 +47,7 @@ function independence(p,cash){
 function timelinePanel(){
  const years=new Map()
  for(const t of db.entries){const y=t.date.slice(0,4);if(!years.has(y))years.set(y,[]);years.get(y).push(t)}
- return block('Financial timeline',[...years.keys()].sort().reverse().map(y=>{
+ return block('Financial timeline',button('Unified timeline',()=>showDesk('Timeline'))+[...years.keys()].sort().reverse().map(y=>{
  const rows=years.get(y),r=totals(rows)
  return line(y+' · '+rows.length+' entries',money(r.net),button('Details',()=>previewRows(y,latest(rows))))
  }).join('')+button('Net worth history',()=>openPulse('Wealth')))

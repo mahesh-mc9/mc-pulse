@@ -28,6 +28,11 @@ Track spending, cards, investments and upcoming payments in one browser file.
 
 </div>
 
+## New in v1.2.0
+
+Choose **Simple** on Home for everyday spending or keep **Advanced** for the full dashboard. Customize each layout independently. Use **Timeline** to see payments alongside commitments, **Tools → Import** to check files before importing, and **Tools → Reconcile** to investigate balance gaps. The **?** buttons open the built-in guide. **Backup** shows export age and lets you verify a saved copy.
+
+
 ## Get started
 
 1. **Practice first.** Open the [demo](https://mahesh-mc9.github.io/mc-pulse/welcome/demo.html) and select **Explore**. Try the [sample statement](https://mahesh-mc9.github.io/mc-pulse/guide/#practice). Refreshing the demo discards changes.
@@ -46,7 +51,7 @@ Track spending, cards, investments and upcoming payments in one browser file.
 | Encrypted backups | ✓ | ✓ |
 | External services | None | Optional AI, quotes and WebDAV |
 
-**The hosted Offline app** includes guided setup and dashboard checks. [Quick log, keyboard shortcuts and migration](https://mahesh-mc9.github.io/mc-pulse/guide/#updates) · The original [v1.0.0 downloads](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.0.0) retain their original start panel. [v1.0.0 checksums](docs/SHA256SUMS) · [v1.1.3 checksums](https://github.com/mahesh-mc9/mc-pulse/releases/download/v1.1.3/SHA256SUMS)
+**The hosted Offline app** includes guided setup and dashboard checks. [Quick log, keyboard shortcuts and migration](https://mahesh-mc9.github.io/mc-pulse/guide/#updates) · The original [v1.0.0 downloads](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.0.0) retain their original start panel. [v1.0.0 checksums](docs/SHA256SUMS) · [v1.2.0 checksums](https://github.com/mahesh-mc9/mc-pulse/releases/download/v1.2.0/SHA256SUMS)
 
 ## Explore the dashboard
 

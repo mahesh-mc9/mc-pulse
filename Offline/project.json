@@ -41,6 +41,7 @@
     "src/experience.js",
     "src/engine.js",
     "src/reports.js",
+    "src/everyday.js",
     "src/boot.js"
   ]
 }

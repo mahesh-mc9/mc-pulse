@@ -1,5 +1,7 @@
 # Using MC Pulse
 
+Choose **Simple** on Home for everyday spending or keep **Advanced** for the full dashboard. Customize each layout independently. Use **Timeline** to see payments alongside commitments, **Tools → Import** to check files before importing, and **Tools → Reconcile** to investigate balance gaps. The **?** buttons open the built-in guide. **Backup** shows export age and lets you verify a saved copy.
+
 ## Get started
 
 [Check browser storage](https://mahesh-mc9.github.io/mc-pulse/guide/#check) · [Practice with a CSV](https://mahesh-mc9.github.io/mc-pulse/guide/#practice) · [Backup and recovery](https://mahesh-mc9.github.io/mc-pulse/guide/#backup)

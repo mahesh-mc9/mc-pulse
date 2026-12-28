@@ -95,6 +95,7 @@ const versionName=()=> 'MC-Pulse-'+new Date().toISOString().replaceAll(':','-')+
 async function verifyBackup(){
  ask('Verify a backup',input('backup','Backup JSON','','file','required accept=".json"')+input('pass','Passphrase for encrypted file','','password',''),async f=>{
  const candidate=await unpack(JSON.parse(await f.backup.text()),f.pass)
+ recordCheck(candidate)
  ask('Readable backup · no changes made',compareSnapshot(candidate)+button('Select missing records',()=>selective(candidate))+'<p>Validated the record structure and checked decryption when encrypted. Compare these counts before restoring.</p>')
  },'Check file')
 }

@@ -143,8 +143,13 @@ function statementCheck(a){
  const {lines,unmatched,difference,openingGap,ledgerGap}=result
  const exceptions=lines.filter(r=>r.flag!=='Matched'||r.runningBalance!=null&&r.runningBalance!==r.running)
  const report={account:a.id,valid:true,name:a.name,from:f.from,to:f.to,openingGap,ledgerGap,difference,issues:exceptions.length+unmatched.length,checked:today()}
- ask('Statement review',line('Opening / closing gap',money(openingGap)+' / '+money(ledgerGap))+line('Statement arithmetic gap',money(difference))+line('Exceptions',report.issues)+
- '<small>Matches require date, signed amount and name or reference. Running totals follow file order. No automatic adjustments.</small>'+
- unmatched.map(t=>line('Ledger only · '+t.date+' '+t.name,money(movement(a,t)))).join('')+lines.map(r=>line(r.date+' · '+r.name+' · '+r.flag+(r.runningBalance!=null&&r.runningBalance!==r.running?' · Balance mismatch':''),money(signed(r))+' → '+money(r.running))).join(''),()=>commit(d=>{(d.prefs.checks??=[]).unshift(report)}),'Save review')
+ const review=(offset=0)=>{
+ const total=unmatched.length+lines.length,end=Math.min(total,offset+60)
+ const nav=(offset?button('Previous rows',()=>review(offset-60)):'')+(end<total?button('Next rows',()=>review(end)):'')
+ ask('Statement review',explainGap(a,result)+line('Exceptions',report.issues)+
+ '<small>Matches require date, signed amount and name or reference. Running totals follow file order. No automatic adjustments. Rows '+(offset+1)+'–'+end+' of '+total+'</small>'+nav+
+ unmatched.slice(offset,end).map(t=>line('Ledger only · '+t.date+' '+t.name,money(movement(a,t)))).join('')+lines.slice(Math.max(0,offset-unmatched.length),Math.max(0,end-unmatched.length)).map(r=>line(r.date+' · '+r.name+' · '+r.flag+(r.runningBalance!=null&&r.runningBalance!==r.running?' · Balance mismatch':''),money(signed(r))+' → '+money(r.running))).join(''),()=>commit(d=>{(d.prefs.checks??=[]).unshift(report)}),'Save review')
+ }
+ review()
  },'Compare')
 }

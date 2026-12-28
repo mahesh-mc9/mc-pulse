@@ -6,7 +6,7 @@ function filterManual(root){
  let hits=0
  for(const item of items){
  const text=item.textContent.toLowerCase()
- item.hidden=!terms.every(term=>text.includes(term))
+ item.hidden=terms.join(" ")==="advanced tools"?!text.includes("advanced tools"):!terms.every(term=>text.includes(term))
  if(!item.hidden)hits++
  }
  count.textContent=hits?hits+' topics · Select a title to read':'No match. Try “account”, “backup” or “Settings”.'

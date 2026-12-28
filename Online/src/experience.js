@@ -9,7 +9,7 @@ function displayDesk(){
  line('Intervals over 26 ms',motionStats.slow)+
  '<p>Adaptive pauses secondary effects when several frames run long. System reduced motion takes priority.</p><p id="live-frame">Measuring live frames…</p>'+button('Run performance test',testMotion)+
  button('Display options',()=>ask('Display options',select('motionMode','Effects',modes,prefs.motionMode||'auto')+select('density','Spacing',['Comfortable','Compact'],prefs.density),f=>commit(d=>Object.assign(d.prefs,f)))))+
- block('Quick access','<p>Press Ctrl + K to find a page, enter a ledger query or add an entry. Focus opens one panel at full width. Escape returns to the dashboard.</p>'+button('Presentation shield',shield)+button('Open commands',openPalette)+button('Arrange dashboard',arrangeHome)+button('Browse records',()=>openPulse('Ledger')))+
+ block('Quick access','<p>Press Ctrl + K to find a page, enter a ledger query or add an entry. Focus opens one panel at full width. Escape returns to the dashboard.</p>'+button('Presentation shield',shield)+button('Open commands',openPalette)+button('Arrange dashboard',arrangeHome)+button('Customize Home',homePreferences)+button('Backup health',backupDetails)+button('Browse records',()=>openPulse('Ledger')))+
  block('Inspect totals',Object.entries({Income:'Income',Expense:'Spending',Refund:'Refunds',Investment:'Investments','Loan payment':'Loan payments',Transfer:'Transfers'}).map(([type,label])=>{
  const rows=monthRows(period).filter(t=>t.type===type)
  return line(label,money(sum(rows,t=>t.amount)),button('View '+rows.length,()=>previewRows(label,rows)))
@@ -35,6 +35,9 @@ function openPalette(){
  const fixed=actions.length
  const tools=[
  ['+ Quick log',openQuickLog],
+ ['Customize Home',homePreferences],
+ ['Backup health',backupDetails],
+ ['Import compatibility centre',()=>{showDesk('Import');compatibilityCheck()}],
  ['User guide',()=>{if(!active)openPulse('Settings');openManual()}],
  ['Add full entry',()=>{openPulse('Ledger');edit('entries')}],
  ['Import statement',()=>{desk='Import';openPulse('Desk')}],
@@ -84,7 +87,7 @@ function focusTools(){
  b.className='focus-button';b.type='button';b.textContent='⛶';b.title='Focus panel'
  b.setAttribute('aria-label','Focus '+(head.querySelector('h2')?.textContent||'panel'))
  b.onclick=()=>{panel.classList.toggle('panel-focus');b.setAttribute('aria-pressed',panel.classList.contains('panel-focus'));panel.scrollIntoView({block:'start'})}
- head.append(b)
+ head.append(helpButton(head.querySelector('h2')?.textContent||'Panel'),b)
  }
 }
 

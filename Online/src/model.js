@@ -35,6 +35,11 @@ function validate(d){
  if(d.prefs.plan&&['salary','needs','wants','save'].some(k=>!Number.isFinite(Number(d.prefs.plan[k]))))throw Error('Invalid plan')
  const aliases=d.prefs.merchantAliases
  if(aliases!==undefined&&(!Array.isArray(aliases)||aliases.some(pair=>!Array.isArray(pair)||pair.length!==2||pair.some(v=>typeof v!=='string')||!pair[1].trim())))throw Error('Invalid merchant labels')
+ if(d.prefs.homeMode!==undefined&&!['Simple','Advanced'].includes(d.prefs.homeMode))throw Error('Invalid Home mode')
+ for(const key of ['simplePanels','advancedPanels']){
+ const groups=d.prefs[key]
+ if(groups!==undefined&&(!Array.isArray(groups)||groups.some(name=>typeof name!=='string')))throw Error('Invalid Home groups')
+ }
  const order=d.prefs.order
  if(order&&(!Array.isArray(order)||!order.length||order.some(x=>!['summary','recent','bills','budgets'].includes(x))))throw Error('Invalid dashboard layout')
  if(d.version===3&&(!d.prefs.classic||Array.isArray(d.prefs.classic)||typeof d.prefs.classic!=='object'||!Array.isArray(d.prefs.review)))throw Error('Incomplete unified backup')

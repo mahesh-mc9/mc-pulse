@@ -17,7 +17,8 @@ function useLook(){
 function homeStudio(){
  if(S.tab!=='home'||!ready||locked)return
  const hero=app.querySelector('.pulse-hero')
- if(!hero||app.querySelector('.cc-launch'))return
+ applyHomePanels()
+ if(!hero||app.querySelector('.cc-launch')){updateHealth();return}
  const launch=document.createElement('div')
  launch.className='cc-launch'
  const f=fastForecast()
@@ -29,7 +30,9 @@ function homeStudio(){
  explore.type='button';explore.className='ed-launch';explore.textContent='Offline · Tools ↗'
  explore.onclick=()=>openPulse('Desk');launch.append(explore)
  const quick=document.createElement('button');quick.type='button';quick.className='btn mc-fast';quick.textContent='+ Quick log';quick.onclick=openQuickLog;launch.append(quick)
+ addHomeControls(launch)
  hero.after(launch)
+ updateHealth()
  if(!db.entries.length&&!db.accounts.length){
  const intro=document.createElement('section')
  intro.className='card first-run'

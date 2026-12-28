@@ -46,7 +46,7 @@ button.textContent="Reload test";
 button.onclick=()=>location.reload()}})
 const ed=new URLSearchParams(location.search).get('edition')==='Online'?'Online':'Offline'
 document.title='MC Pulse · '+ed+' performance'
-document.querySelector('#label').textContent='MC PULSE · '+ed+' · 1.1.3'
+document.querySelector('#label').textContent='MC PULSE · '+ed+' · 1.2.0'
 async function start(){
  const read=async url=>{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error('Unavailable');return r.text()}
  let [html,fixture]=await Promise.all([read('../'+ed+'/MC_Pulse_'+ed+'.html'),read('./sample.txt')])

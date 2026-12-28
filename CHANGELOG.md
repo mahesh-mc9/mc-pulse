@@ -1,5 +1,9 @@
 # MC Pulse changes
 
+## [v1.2.0](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.2.0)
+
+Choose **Simple** on Home for everyday spending or keep **Advanced** for the full dashboard. Customize each layout independently. Use **Timeline** to see payments alongside commitments, **Tools → Import** to check files before importing, and **Tools → Reconcile** to investigate balance gaps. The **?** buttons open the built-in guide. **Backup** shows export age and lets you verify a saved copy.
+
 ## [v1.1.3](https://github.com/mahesh-mc9/mc-pulse/releases/tag/v1.1.3)
 - Use native scroll timelines for eligible Home panels, with the existing motion fallback and reduced motion support.
 - Separate the moving liquid from the fixed glass rim. Prepare nearby SVG geometry at idle and queue chart reveals only where needed.

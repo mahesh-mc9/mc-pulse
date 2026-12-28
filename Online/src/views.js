@@ -48,7 +48,7 @@ function reconcile(a){
  const bal=balance(a,endRows())
  ask('Reconcile '+a.name,line('Recorded at end of '+period,money(bal))+num('closing','Statement closing ₹ (negative for debt)',bal/100,-1e12),f=>{
  const delta=cents(f.closing)-bal
- ask('Reconciliation',line('Difference',money(delta))+'<p>Check missing or duplicate entries before changing the opening balance. This adjustment affects all periods.</p>',delta?()=>commit(d=>d.accounts.find(x=>x.id===a.id).opening+=delta):null,'Adjust opening balance')
+ ask('Reconciliation',line('Difference',signedText(delta))+resolveClosing(a,delta)+'<p>Check missing or duplicate entries before changing the opening balance. This adjustment affects all periods.</p>',delta?()=>commit(d=>d.accounts.find(x=>x.id===a.id).opening+=delta):null,'Adjust opening balance')
  },'Compare')
 }
 function accounts(){

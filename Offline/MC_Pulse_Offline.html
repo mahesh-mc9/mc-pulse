@@ -5192,6 +5192,32 @@ dialog.shield strong{font-size:2rem;letter-spacing:-.04em}
 .mc-book aside{border-inline-start:3px solid #18b99e;padding-inline-start:12px}
 .mc-book [role=status]{font-size:.88rem;margin:10px 0}
 
+/* Home choices, help and review panels use the shared glass palette. */
+#app .mc-omitted{display:none!important}
+.mc-home-controls,.mc-modes{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.mc-home-controls{flex:1 0 100%;min-width:0;padding-top:8px;border-top:1px solid var(--line)}
+.mc-modes{padding:4px;border-radius:28px;background:var(--rail);box-shadow:var(--well);flex-wrap:nowrap}
+.mc-home-controls .btn,.mc-options label,.mc-event{overflow-wrap:anywhere}
+.mc-home-controls .btn{font:inherit;font-size:13px;font-weight:650;padding:8px 12px;border-radius:24px;min-height:36px;white-space:normal}
+.mc-modes .btn[aria-pressed=true]{background:linear-gradient(145deg,var(--accent),var(--accent-end));color:white;box-shadow:var(--cap)}
+.mc-modes .btn[aria-pressed=false]{background:transparent;box-shadow:none;color:var(--ink)}
+.mc-health{margin-inline-start:auto}
+.mc-health:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:6px}
+.mc-health[data-due=true]:before{background:#dc8b28}
+.mc-help{display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:1px solid var(--line);border-radius:50%;box-shadow:var(--cap);background:var(--pearl);color:var(--ink);font-weight:750;cursor:pointer}
+#pulse-tools .sh:has(.mc-help){flex-wrap:wrap;gap:6px}
+#pulse-tools .sh .mc-help{margin-inline-start:auto}
+#pulse-tools .sh h2{min-width:0;overflow-wrap:anywhere}
+.mc-event,.mc-explain,.mc-options label{display:block;padding:13px 16px;margin:8px 0;border-radius:18px;background:var(--pearl);box-shadow:var(--well)}
+.mc-event small{color:var(--secondary)}
+.mc-options input{width:auto;margin-right:10px;accent-color:var(--accent)}
+#mc-stream{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px}
+#mc-stream select{width:100%}
+@media(max-width:600px){.mc-home-controls .btn{font-size:12px;min-height:38px;padding:7px 10px}.mc-health{margin-inline-start:0}.mc-home-controls{justify-content:center}.mc-home-controls .mc-help{margin-inline-start:auto}}
+
+#app.mc-simple .cc-themes{display:none}
+
+
 #pulse-toast-stack{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483600;display:grid;gap:9px;max-width:min(380px,90vw);pointer-events:none}
 #pulse-toast-stack .pulse-notice{pointer-events:auto;border-radius:20px;padding:15px 18px;box-shadow:0 12px 38px #07182930,inset 0 2px 3px #ffffff55;border:1px solid #93aec75c;background:#f5fcfff5;color:#102843;backdrop-filter:blur(16px);text-align:left;font:600 14px/1.45 system-ui;cursor:pointer;overflow-wrap:anywhere}
 .dark #pulse-toast-stack .pulse-notice{background:#18364bf5;color:#f1f9ff}
@@ -12350,6 +12376,11 @@ function validate(d){
  if(d.prefs.plan&&['salary','needs','wants','save'].some(k=>!Number.isFinite(Number(d.prefs.plan[k]))))throw Error('Invalid plan')
  const aliases=d.prefs.merchantAliases
  if(aliases!==undefined&&(!Array.isArray(aliases)||aliases.some(pair=>!Array.isArray(pair)||pair.length!==2||pair.some(v=>typeof v!=='string')||!pair[1].trim())))throw Error('Invalid merchant labels')
+ if(d.prefs.homeMode!==undefined&&!['Simple','Advanced'].includes(d.prefs.homeMode))throw Error('Invalid Home mode')
+ for(const key of ['simplePanels','advancedPanels']){
+ const groups=d.prefs[key]
+ if(groups!==undefined&&(!Array.isArray(groups)||groups.some(name=>typeof name!=='string')))throw Error('Invalid Home groups')
+ }
  const order=d.prefs.order
  if(order&&(!Array.isArray(order)||!order.length||order.some(x=>!['summary','recent','bills','budgets'].includes(x))))throw Error('Invalid dashboard layout')
  if(d.version===3&&(!d.prefs.classic||Array.isArray(d.prefs.classic)||typeof d.prefs.classic!=='object'||!Array.isArray(d.prefs.review)))throw Error('Incomplete unified backup')
@@ -12530,9 +12561,14 @@ function statementCheck(a){
  const {lines,unmatched,difference,openingGap,ledgerGap}=result
  const exceptions=lines.filter(r=>r.flag!=='Matched'||r.runningBalance!=null&&r.runningBalance!==r.running)
  const report={account:a.id,valid:true,name:a.name,from:f.from,to:f.to,openingGap,ledgerGap,difference,issues:exceptions.length+unmatched.length,checked:today()}
- ask('Statement review',line('Opening / closing gap',money(openingGap)+' / '+money(ledgerGap))+line('Statement arithmetic gap',money(difference))+line('Exceptions',report.issues)+
- '<small>Matches require date, signed amount and name or reference. Running totals follow file order. No automatic adjustments.</small>'+
- unmatched.map(t=>line('Ledger only · '+t.date+' '+t.name,money(movement(a,t)))).join('')+lines.map(r=>line(r.date+' · '+r.name+' · '+r.flag+(r.runningBalance!=null&&r.runningBalance!==r.running?' · Balance mismatch':''),money(signed(r))+' → '+money(r.running))).join(''),()=>commit(d=>{(d.prefs.checks??=[]).unshift(report)}),'Save review')
+ const review=(offset=0)=>{
+ const total=unmatched.length+lines.length,end=Math.min(total,offset+60)
+ const nav=(offset?button('Previous rows',()=>review(offset-60)):'')+(end<total?button('Next rows',()=>review(end)):'')
+ ask('Statement review',explainGap(a,result)+line('Exceptions',report.issues)+
+ '<small>Matches require date, signed amount and name or reference. Running totals follow file order. No automatic adjustments. Rows '+(offset+1)+'–'+end+' of '+total+'</small>'+nav+
+ unmatched.slice(offset,end).map(t=>line('Ledger only · '+t.date+' '+t.name,money(movement(a,t)))).join('')+lines.slice(Math.max(0,offset-unmatched.length),Math.max(0,end-unmatched.length)).map(r=>line(r.date+' · '+r.name+' · '+r.flag+(r.runningBalance!=null&&r.runningBalance!==r.running?' · Balance mismatch':''),money(signed(r))+' → '+money(r.running))).join(''),()=>commit(d=>{(d.prefs.checks??=[]).unshift(report)}),'Save review')
+ }
+ review()
  },'Compare')
 }
 
@@ -12909,6 +12945,7 @@ const versionName=()=> 'MC-Pulse-'+new Date().toISOString().replaceAll(':','-')+
 async function verifyBackup(){
  ask('Verify a backup',input('backup','Backup JSON','','file','required accept=".json"')+input('pass','Passphrase for encrypted file','','password',''),async f=>{
  const candidate=await unpack(JSON.parse(await f.backup.text()),f.pass)
+ recordCheck(candidate)
  ask('Readable backup · no changes made',compareSnapshot(candidate)+button('Select missing records',()=>selective(candidate))+'<p>Validated the record structure and checked decryption when encrypted. Compare these counts before restoring.</p>')
  },'Check file')
 }
@@ -12998,7 +13035,8 @@ function useLook(){
 function homeStudio(){
  if(S.tab!=='home'||!ready||locked)return
  const hero=app.querySelector('.pulse-hero')
- if(!hero||app.querySelector('.cc-launch'))return
+ applyHomePanels()
+ if(!hero||app.querySelector('.cc-launch')){updateHealth();return}
  const launch=document.createElement('div')
  launch.className='cc-launch'
  const f=fastForecast()
@@ -13010,7 +13048,9 @@ function homeStudio(){
  explore.type='button';explore.className='ed-launch';explore.textContent='Offline · Tools ↗'
  explore.onclick=()=>openPulse('Desk');launch.append(explore)
  const quick=document.createElement('button');quick.type='button';quick.className='btn mc-fast';quick.textContent='+ Quick log';quick.onclick=openQuickLog;launch.append(quick)
+ addHomeControls(launch)
  hero.after(launch)
+ updateHealth()
  if(!db.entries.length&&!db.accounts.length){
  const intro=document.createElement('section')
  intro.className='card first-run'
@@ -13986,7 +14026,7 @@ function reconcile(a){
  const bal=balance(a,endRows())
  ask('Reconcile '+a.name,line('Recorded at end of '+period,money(bal))+num('closing','Statement closing ₹ (negative for debt)',bal/100,-1e12),f=>{
  const delta=cents(f.closing)-bal
- ask('Reconciliation',line('Difference',money(delta))+'<p>Check missing or duplicate entries before changing the opening balance. This adjustment affects all periods.</p>',delta?()=>commit(d=>d.accounts.find(x=>x.id===a.id).opening+=delta):null,'Adjust opening balance')
+ ask('Reconciliation',line('Difference',signedText(delta))+resolveClosing(a,delta)+'<p>Check missing or duplicate entries before changing the opening balance. This adjustment affects all periods.</p>',delta?()=>commit(d=>d.accounts.find(x=>x.id===a.id).opening+=delta):null,'Adjust opening balance')
  },'Compare')
 }
 function accounts(){
@@ -14136,7 +14176,7 @@ function settings(){
  block('Full backup',button('Back up everything',backupDialog)+button('Restore',restoreFile))+
  block('Offline storage','<p>Network connections disabled. Use encrypted export to transfer records.</p>',button('Portable HTML',portableExport))
 }
-const sections=['Overview','Import','Plan','Calendar','Search','Review','Cards','Personal','Display','Safety']
+const sections=['Overview','Import','Plan','Calendar','Search','Review','Cards','Personal','Display','Safety','Timeline','Reconcile']
 let desk='Overview',calMode='Actual',question='',currentHits=[],lastDuplicateScan=null
 function workspaceTabs(){
  const el=document.createElement('div')
@@ -14150,13 +14190,14 @@ function workspaceTabs(){
 }
 function goDesk(s){desk=s;draw();window.scrollTo(0,0)}
 function workspace(){
- const bar=sections.map(s=>button(s,()=>goDesk(s),s===desk?'primary':'')).join('')
- const labels={Display:'Display & shortcuts',Review:'Financial health',Cards:'Card intelligence',Personal:'Household & documents',Overview:'Rules & confidence',Import:'Statement review',Plan:'Spending plan',Calendar:'Financial calendar',Search:'Search the ledger',Safety:'Data health & portability'}
+ const bar=deskButtons()
+ const labels={Timeline:'Financial timeline',Reconcile:'Reconciliation',Display:'Display & shortcuts',Review:'Financial health',Cards:'Card intelligence',Personal:'Household & documents',Overview:'Rules & confidence',Import:'Statement review',Plan:'Spending plan',Calendar:'Financial calendar',Search:'Search the ledger',Safety:'Data health & portability'}
  const header='<section class="wide ed-head"><div class="ed-heading"><div><small>'+edition.toUpperCase()+' · '+(portableSeed?'PORTABLE COPY':'MC PULSE')+'</small><h2>'+labels[desk]+'</h2></div>'+workspaceStepper()+'</div><nav aria-label="Workspace">'+bar+'</nav></section>'
- const content={Display:displayDesk,Review:reviewFinance,Cards:cardDesk,Personal:personalDesk,Overview:overviewDesk,Import:importDesk,Plan:planDesk,Calendar:calendarDesk,Search:searchDesk,Safety:safetyDesk}
- return header+content[desk]()
+ const content={Timeline:timelineDesk,Reconcile:reconciliationDesk,Display:displayDesk,Review:reviewFinance,Cards:cardDesk,Personal:personalDesk,Overview:overviewDesk,Import:importDesk,Plan:planDesk,Calendar:calendarDesk,Search:searchDesk,Safety:safetyDesk}
+ return header+(desk==='Import'?compatibilityDesk():'')+content[desk]()
 }
 function wireWorkspace(){
+ if(desk==='Timeline')wireStream()
  main.querySelector('.mc-prev')?.setAttribute('aria-label','Previous month');main.querySelector('.mc-next')?.setAttribute('aria-label','Next month')
  if(desk==='Display')liveMeter()
  if(desk==='Import')wireInbox()
@@ -14799,7 +14840,7 @@ function independence(p,cash){
 function timelinePanel(){
  const years=new Map()
  for(const t of db.entries){const y=t.date.slice(0,4);if(!years.has(y))years.set(y,[]);years.get(y).push(t)}
- return block('Financial timeline',[...years.keys()].sort().reverse().map(y=>{
+ return block('Financial timeline',button('Unified timeline',()=>showDesk('Timeline'))+[...years.keys()].sort().reverse().map(y=>{
  const rows=years.get(y),r=totals(rows)
  return line(y+' · '+rows.length+' entries',money(r.net),button('Details',()=>previewRows(y,latest(rows))))
  }).join('')+button('Net worth history',()=>openPulse('Wealth')))
@@ -15050,7 +15091,7 @@ function filterManual(root){
  let hits=0
  for(const item of items){
  const text=item.textContent.toLowerCase()
- item.hidden=!terms.every(term=>text.includes(term))
+ item.hidden=terms.join(" ")==="advanced tools"?!text.includes("advanced tools"):!terms.every(term=>text.includes(term))
  if(!item.hidden)hits++
  }
  count.textContent=hits?hits+' topics · Select a title to read':'No match. Try “account”, “backup” or “Settings”.'
@@ -15059,7 +15100,7 @@ function filterManual(root){
  filter()
 }
 function openManual(){
- ask('User guide',"<div class=\"mc-book\"><label>Find a feature<input type=\"search\" placeholder=\"Try Settings, refund or backup\" autocomplete=\"off\"></label><div role=\"status\"></div><details><summary>First five minutes</summary><small>Home → Set up first account</small><p>Start with one account, one entry and one backup. Choose a recognizable nickname and enter the balance immediately before your first recorded transaction. Use only the requested identifying digits.</p><aside><strong>Example</strong> · Start with ₹5,000 and log a ₹450 meal. Expect ₹4,550 in that account. If your starting balance already included the meal, you counted it twice.</aside></details>\n<details><summary>Where is Advanced tools?</summary><small>Transactions → Settings</small><p>Settings is the new label for Advanced tools in earlier versions. The workspace Settings button opens the same page. Device contains appearance and undo, Privacy contains the lock, and Full backup holds export and restore.</p><aside><strong>Example</strong> · To change the theme open Device. For motion and readability use Tools → Display. For a statement use Tools → Import.</aside></details>\n<details><summary>How to find a screen</summary><small>Home → Tools</small><p>Tools opens your edition’s workspace. Its selected tab and heading describe the same screen. Overview means Rules &amp; confidence, Review means Financial health, Cards means Card intelligence and Safety means Data health &amp; portability.</p><aside><strong>Example</strong> · If you land on Statement review, you are in Import. Choose Search to look up a payment. Ctrl or ⌘ + K also opens commands. Use arrows, Enter and Escape.</aside></details>\n<details><summary>Dates and filters</summary><small>Home → Day, Month, year, FY, Last 3M or All</small><p>Day and Month use the selected date. The calendar shortcut changes in January and the financial year in April, on India time. Last 3M uses completed months. Choose All → Other year… for a different year. Clear account, search and category filters separately.</p><aside><strong>Example</strong> · For April 2024 through March 2025 choose financial year starting 2024. In August, Last 3M covers May through July. Check Hiding P2P if a payment is missing.</aside></details>\n<details><summary>Read your daily cash flow</summary><small>Home → Daily Cash Flow</small><p>Switch between 7D and 14D. Tap a day and read Selected, money in and total out. Open day changes the dashboard date. Hovering another bar only previews it. The large outflow figure can include investments and EMIs alongside spending.</p><aside><strong>Example</strong> · With ₹1,000 in and ₹600 out, net movement is ₹400. Outgoing amounts can appear in red without a minus sign. Check the label before adding amounts.</aside></details>\n<details><summary>Quick log and full entry</summary><small>Home → Quick log</small><p>Type a merchant and amount. Check the preview, then confirm the account, type, date and category in the entry form. Use Alt + N or Ctrl + Shift + L where supported. Choose Add full entry for more control.</p><aside><strong>Example</strong> · Try “Uber 320 yesterday”, “Salary 95000 income” or “SIP 10000 invest”. Use YYYY-MM-DD for an exact date. Card and cash are hints. Check the specific card before saving.</aside></details>\n<details><summary>Correct or find a payment</summary><small>Transactions → Entries &amp; imports</small><p>Use Full ledger to browse. Entries &amp; imports opens the editable ledger. Narrow the range, locate the transaction, edit the incorrect field and verify the account balance. For text search use Tools → Search. Check the workspace month using ‹, Today or ›.</p><aside><strong>Example</strong> · Search for Swiggy and compare the date, amount and account before editing. Two meals of ₹450 on different dates are separate payments.</aside></details>\n<details><summary>Bring in statements</summary><small>Tools → Import · Statement review</small><p>Save a backup. Choose a statement or review multiple files. Inspect the account, dates, narration and debit and credit mapping. Review flagged rows before accepting. If a scanned PDF yields no rows, use a bank export with selectable text or a spreadsheet.</p><aside><strong>Example</strong> · For a purchase of ₹800 check it appears as money out. A refund of ₹200 should come back in. Compare the closing balance with the statement before adding another month.</aside></details>\n<details><summary>Duplicates and import history</summary><small>Tools → Safety · Transactions → Entries &amp; imports</small><p>Scan the ledger and compare potential duplicates against the original statement. Inspect import history before rolling back a batch. Save a full backup first. Removing a batch can affect many rows.</p><aside><strong>Example</strong> · Two overlapping exports can contain the same rent payment. Match the reference, date and account. Keep legitimate repeats and verify the total after a correction.</aside></details>\n<details><summary>Rules and recurring merchants</summary><small>Tools → Overview · Rules &amp; confidence</small><p>Check evidence and coverage, then use Merchant memory or a specific rule to classify a recurring description. Review the affected merchant and category. Forget an incorrect association and inspect existing entries separately.</p><aside><strong>Example</strong> · Teach a distinctive grocery merchant name. A broad rule like “UPI” can catch unrelated payments. A recurring charge estimate needs confirmation before scheduling.</aside></details>\n<details><summary>Merchant refunds and aliases</summary><small>Transactions → Merchants</small><p>Select the period and merchant. Compare monthly net spending, categories and accounts. Open statement entries to inspect the source. Group aliases only when they identify the same business.</p><aside><strong>Example</strong> · ₹1,200 paid to a store and a ₹300 matched refund give ₹900 net in the same period. A refund posted next month changes the monthly picture.</aside></details>\n<details><summary>Categories and trends</summary><small>Breakdown → Insights · Trends</small><p>Use Breakdown to see how expenses are divided. Use Insights for period comparisons and Trends to see movement over time. Keep account and P2P filters consistent. Check statement coverage first.</p><aside><strong>Example</strong> · Food rising from ₹2,000 to ₹3,000 is a ₹1,000 increase. A missing statement for the earlier month can make the comparison misleading.</aside></details>\n<details><summary>Manage bank and card balances</summary><small>Accounts → Manage accounts · Monthly overview</small><p>Give each account a unique label. Check starting balances, account type and transaction dates. Compare the monthly overview with statements. Record transfers between your own accounts as linked movement where appropriate.</p><aside><strong>Example</strong> · Moving ₹2,000 from bank to cash lowers the bank balance and raises cash. It should not become a second household expense.</aside></details>\n<details><summary>Card bills, refunds and EMIs</summary><small>Command Centre → Cards &amp; checks</small><p>Review statements, possible self transfers, reimbursements and card installments. Confirm a match before linking. Check billing terms and posted payments against the issuer’s statement.</p><aside><strong>Example</strong> · A ₹3,000 card purchase and the later ₹3,000 bill payment represent one purchase. Check for an existing linked payment before posting another.</aside></details>\n<details><summary>Rewards and purchase comparison</summary><small>Tools → Cards · Card intelligence</small><p>Enter each card’s reward terms, exclusions, caps and billing information. Compare a purchase and review estimated rewards against actual postings. Refresh the terms when your issuer changes them.</p><aside><strong>Example</strong> · A 2% rate on ₹5,000 suggests ₹100. A remaining cap of ₹40 limits the estimate. Missing terms make the comparison incomplete.</aside></details>\n<details><summary>Read the Command Centre</summary><small>Home → Command Centre → Dashboard</small><p>Check Needs attention and Next scheduled events. Use Explain cash to inspect the reserve and commitments. Select a Where money went bar to open matching expenses. Personalize adjusts panel order and visibility.</p><aside><strong>Example</strong> · If ₹20,000 is available and ₹8,000 is committed, check the reserve before treating the rest as spendable. Verify each scheduled bill against the ledger.</aside></details>\n<details><summary>Plan a salary cycle</summary><small>Tools → Plan · Spending plan</small><p>Choose the report month, configure the salary cycle, review commitments and allocate money to budgets and goals. Inspect carry amounts when moving between months. Planning a payment does not establish that it cleared.</p><aside><strong>Example</strong> · For a ₹6,000 food budget and ₹4,500 spent, ₹1,500 remains before carry adjustments. Check the spending category if this looks wrong.</aside></details>\n<details><summary>Calendar and reminders</summary><small>Tools → Calendar · Financial calendar</small><p>Compare Actual entries with scheduled items. Review reminders, choose the due date and export a calendar file if needed. Post only after confirming a real payment.</p><aside><strong>Example</strong> · Rent due on the fifth may clear on the sixth. Record the actual date. Importing a reminder into a calendar does not move money.</aside></details>\n<details><summary>Forecast and what-if scenarios</summary><small>Command Centre → Forecast</small><p>Review the 90-day forecast, account low points and event calendar. Change a What if? assumption and compare the lowest projected balance. Reset the scenario when finished.</p><aside><strong>Example</strong> · Test a ₹12,000 purchase before payday. If one account dips below zero, inspect the events around that date. The forecast depends on recorded commitments.</aside></details>\n<details><summary>Financial health and closing</summary><small>Tools → Review · Financial health</small><p>Review categories, fees, recurring charges and missing periods. Check assumptions before testing income interruption. Work through unmatched transactions and compare month-end balances.</p><aside><strong>Example</strong> · If the balance differs by ₹499, look for a subscription, fee or duplicate before changing the opening balance.</aside></details>\n<details><summary>Goals, loans and investments</summary><small>Planner → Portfolio &amp; loans</small><p>Use Payday, Investments, Car &amp; House, Goals and Debt &amp; Tax for planning. In Portfolio &amp; loans enter holdings, loan terms and policies. Check dates, rates and outstanding principal when comparing strategies.</p><aside><strong>Example</strong> · For a ₹60,000 goal with ₹15,000 saved, the remaining gap is ₹45,000. A planned SIP is separate from a posted investment.</aside></details>\n<details><summary>Net worth and snapshots</summary><small>Command Centre → Wealth</small><p>Review asset allocation and the wealth waterfall. Update holding prices and loan balances, then save a dated snapshot. Compare snapshots to see changes over time.</p><aside><strong>Example</strong> · Assets of ₹5 lakh less ₹2 lakh outstanding give ₹3 lakh net worth. Avoid including the same account as a manual asset.</aside></details>\n<details><summary>Household and documents</summary><small>Tools → Personal · Household &amp; documents</small><p>Set labels for people, split a shared expense and mark settlement when repaid. Use Tax documents to track paperwork. These labels share the same ledger.</p><aside><strong>Example</strong> · For a ₹1,000 dinner split evenly, a ₹500 repayment settles the other share. Check that the settlement and imported credit refer to one event.</aside></details>\n<details><summary>CSV, reports and printing</summary><small>Command Centre → Accountant report</small><p>Check the reporting period and covered accounts before exporting. For a subset use Export filtered CSV from commands. Use Print / PDF for a readable copy. Review the contents before sharing.</p><aside><strong>Example</strong> · For one category open its Spending Mix bar first. Compare exported rows to the filtered total. A CSV or printed report cannot restore the entire dashboard.</aside></details>\n<details><summary>Appearance, motion and privacy</summary><small>Tools → Display · Settings → Device</small><p>Choose Crystal, Graphite or Aurora and set light or dark separately. Adjust motion and readability in Display. Adaptive responds to slow frames. System reduced motion takes priority. Privacy blur and presentation shield hide information on screen.</p><aside><strong>Example</strong> · Keep Graphite and switch to light for daytime. To protect stored records use Settings → Privacy → Enable encrypted lock. Keep your passphrase safe.</aside></details>\n<details><summary>Back up and move devices</summary><small>Tools → Safety · Data health &amp; portability</small><p>Create an encrypted backup, store it separately and use Review backup to check dates, counts and balances. Portable HTML can carry financial data inside the file. Keep it private. Use the same browser profile and file location when returning.</p><aside><strong>Example</strong> · Before changing versions, keep the old file and backup. Back up the destination too. A full restore replaces destination records. Verify totals before retiring either copy.</aside></details>\n<details><summary>Recovery and missing records</summary><small>Command Centre → Recovery</small><p>Check the edition, browser profile, file location, date range and filters first. Inspect Changes &amp; recycle bin and restore points. Review the proposed records before recovering. Undo last save requires a previous snapshot.</p><aside><strong>Example</strong> · If the ledger looks empty after moving a file, reopen the original location. Avoid clearing browser storage. A lost encryption passphrase cannot be recovered.</aside></details></div>")
+ ask('User guide',"<div class=\"mc-book\"><label>Find a feature<input type=\"search\" placeholder=\"Try Settings, refund or backup\" autocomplete=\"off\"></label><div role=\"status\"></div><details><summary>First five minutes</summary><small>Home → Set up first account</small><p>Start with one account, one entry and one backup. Choose a recognizable nickname and enter the balance immediately before your first recorded transaction. Use only the requested identifying digits.</p><aside><strong>Example</strong> · Start with ₹5,000 and log a ₹450 meal. Expect ₹4,550 in that account. If your starting balance already included the meal, you counted it twice.</aside></details>\n<details><summary>Where is Advanced tools?</summary><small>Transactions → Settings</small><p>Settings is the new label for Advanced tools in earlier versions. The workspace Settings button opens the same page. Device contains appearance and undo, Privacy contains the lock, and Full backup holds export and restore.</p><aside><strong>Example</strong> · To change the theme open Device. For motion and readability use Tools → Display. For a statement use Tools → Import.</aside></details>\n<details><summary>How to find a screen</summary><small>Home → Tools</small><p>Tools opens your edition’s workspace. Its selected tab and heading describe the same screen. Overview means Rules &amp; confidence, Review means Financial health, Cards means Card intelligence and Safety means Data health &amp; portability.</p><aside><strong>Example</strong> · If you land on Statement review, you are in Import. Choose Search to look up a payment. Ctrl or ⌘ + K also opens commands. Use arrows, Enter and Escape.</aside></details>\n<details><summary>Dates and filters</summary><small>Home → Day, Month, year, FY, Last 3M or All</small><p>Day and Month use the selected date. The calendar shortcut changes in January and the financial year in April, on India time. Last 3M uses completed months. Choose All → Other year… for a different year. Clear account, search and category filters separately.</p><aside><strong>Example</strong> · For April 2024 through March 2025 choose financial year starting 2024. In August, Last 3M covers May through July. Check Hiding P2P if a payment is missing.</aside></details>\n<details><summary>Read your daily cash flow</summary><small>Home → Daily Cash Flow</small><p>Switch between 7D and 14D. Tap a day and read Selected, money in and total out. Open day changes the dashboard date. Hovering another bar only previews it. The large outflow figure can include investments and EMIs alongside spending.</p><aside><strong>Example</strong> · With ₹1,000 in and ₹600 out, net movement is ₹400. Outgoing amounts can appear in red without a minus sign. Check the label before adding amounts.</aside></details>\n<details><summary>Quick log and full entry</summary><small>Home → Quick log</small><p>Type a merchant and amount. Check the preview, then confirm the account, type, date and category in the entry form. Use Alt + N or Ctrl + Shift + L where supported. Choose Add full entry for more control.</p><aside><strong>Example</strong> · Try “Uber 320 yesterday”, “Salary 95000 income” or “SIP 10000 invest”. Use YYYY-MM-DD for an exact date. Card and cash are hints. Check the specific card before saving.</aside></details>\n<details><summary>Correct or find a payment</summary><small>Transactions → Entries &amp; imports</small><p>Use Full ledger to browse. Entries &amp; imports opens the editable ledger. Narrow the range, locate the transaction, edit the incorrect field and verify the account balance. For text search use Tools → Search. Check the workspace month using ‹, Today or ›.</p><aside><strong>Example</strong> · Search for Swiggy and compare the date, amount and account before editing. Two meals of ₹450 on different dates are separate payments.</aside></details>\n<details><summary>Bring in statements</summary><small>Tools → Import · Statement review</small><p>Save a backup. Choose a statement or review multiple files. Inspect the account, dates, narration and debit and credit mapping. Review flagged rows before accepting. If a scanned PDF yields no rows, use a bank export with selectable text or a spreadsheet.</p><aside><strong>Example</strong> · For a purchase of ₹800 check it appears as money out. A refund of ₹200 should come back in. Compare the closing balance with the statement before adding another month.</aside></details>\n<details><summary>Duplicates and import history</summary><small>Tools → Safety · Transactions → Entries &amp; imports</small><p>Scan the ledger and compare potential duplicates against the original statement. Inspect import history before rolling back a batch. Save a full backup first. Removing a batch can affect many rows.</p><aside><strong>Example</strong> · Two overlapping exports can contain the same rent payment. Match the reference, date and account. Keep legitimate repeats and verify the total after a correction.</aside></details>\n<details><summary>Rules and recurring merchants</summary><small>Tools → Overview · Rules &amp; confidence</small><p>Check evidence and coverage, then use Merchant memory or a specific rule to classify a recurring description. Review the affected merchant and category. Forget an incorrect association and inspect existing entries separately.</p><aside><strong>Example</strong> · Teach a distinctive grocery merchant name. A broad rule like “UPI” can catch unrelated payments. A recurring charge estimate needs confirmation before scheduling.</aside></details>\n<details><summary>Merchant refunds and aliases</summary><small>Transactions → Merchants</small><p>Select the period and merchant. Compare monthly net spending, categories and accounts. Open statement entries to inspect the source. Group aliases only when they identify the same business.</p><aside><strong>Example</strong> · ₹1,200 paid to a store and a ₹300 matched refund give ₹900 net in the same period. A refund posted next month changes the monthly picture.</aside></details>\n<details><summary>Categories and trends</summary><small>Breakdown → Insights · Trends</small><p>Use Breakdown to see how expenses are divided. Use Insights for period comparisons and Trends to see movement over time. Keep account and P2P filters consistent. Check statement coverage first.</p><aside><strong>Example</strong> · Food rising from ₹2,000 to ₹3,000 is a ₹1,000 increase. A missing statement for the earlier month can make the comparison misleading.</aside></details>\n<details><summary>Manage bank and card balances</summary><small>Accounts → Manage accounts · Monthly overview</small><p>Give each account a unique label. Check starting balances, account type and transaction dates. Compare the monthly overview with statements. Record transfers between your own accounts as linked movement where appropriate.</p><aside><strong>Example</strong> · Moving ₹2,000 from bank to cash lowers the bank balance and raises cash. It should not become a second household expense.</aside></details>\n<details><summary>Card bills, refunds and EMIs</summary><small>Command Centre → Cards &amp; checks</small><p>Review statements, possible self transfers, reimbursements and card installments. Confirm a match before linking. Check billing terms and posted payments against the issuer’s statement.</p><aside><strong>Example</strong> · A ₹3,000 card purchase and the later ₹3,000 bill payment represent one purchase. Check for an existing linked payment before posting another.</aside></details>\n<details><summary>Rewards and purchase comparison</summary><small>Tools → Cards · Card intelligence</small><p>Enter each card’s reward terms, exclusions, caps and billing information. Compare a purchase and review estimated rewards against actual postings. Refresh the terms when your issuer changes them.</p><aside><strong>Example</strong> · A 2% rate on ₹5,000 suggests ₹100. A remaining cap of ₹40 limits the estimate. Missing terms make the comparison incomplete.</aside></details>\n<details><summary>Read the Command Centre</summary><small>Home → Command Centre → Dashboard</small><p>Check Needs attention and Next scheduled events. Use Explain cash to inspect the reserve and commitments. Select a Where money went bar to open matching expenses. Personalize adjusts panel order and visibility.</p><aside><strong>Example</strong> · If ₹20,000 is available and ₹8,000 is committed, check the reserve before treating the rest as spendable. Verify each scheduled bill against the ledger.</aside></details>\n<details><summary>Plan a salary cycle</summary><small>Tools → Plan · Spending plan</small><p>Choose the report month, configure the salary cycle, review commitments and allocate money to budgets and goals. Inspect carry amounts when moving between months. Planning a payment does not establish that it cleared.</p><aside><strong>Example</strong> · For a ₹6,000 food budget and ₹4,500 spent, ₹1,500 remains before carry adjustments. Check the spending category if this looks wrong.</aside></details>\n<details><summary>Calendar and reminders</summary><small>Tools → Calendar · Financial calendar</small><p>Compare Actual entries with scheduled items. Review reminders, choose the due date and export a calendar file if needed. Post only after confirming a real payment.</p><aside><strong>Example</strong> · Rent due on the fifth may clear on the sixth. Record the actual date. Importing a reminder into a calendar does not move money.</aside></details>\n<details><summary>Forecast and what-if scenarios</summary><small>Command Centre → Forecast</small><p>Review the 90-day forecast, account low points and event calendar. Change a What if? assumption and compare the lowest projected balance. Reset the scenario when finished.</p><aside><strong>Example</strong> · Test a ₹12,000 purchase before payday. If one account dips below zero, inspect the events around that date. The forecast depends on recorded commitments.</aside></details>\n<details><summary>Financial health and closing</summary><small>Tools → Review · Financial health</small><p>Review categories, fees, recurring charges and missing periods. Check assumptions before testing income interruption. Work through unmatched transactions and compare month-end balances.</p><aside><strong>Example</strong> · If the balance differs by ₹499, look for a subscription, fee or duplicate before changing the opening balance.</aside></details>\n<details><summary>Goals, loans and investments</summary><small>Planner → Portfolio &amp; loans</small><p>Use Payday, Investments, Car &amp; House, Goals and Debt &amp; Tax for planning. In Portfolio &amp; loans enter holdings, loan terms and policies. Check dates, rates and outstanding principal when comparing strategies.</p><aside><strong>Example</strong> · For a ₹60,000 goal with ₹15,000 saved, the remaining gap is ₹45,000. A planned SIP is separate from a posted investment.</aside></details>\n<details><summary>Net worth and snapshots</summary><small>Command Centre → Wealth</small><p>Review asset allocation and the wealth waterfall. Update holding prices and loan balances, then save a dated snapshot. Compare snapshots to see changes over time.</p><aside><strong>Example</strong> · Assets of ₹5 lakh less ₹2 lakh outstanding give ₹3 lakh net worth. Avoid including the same account as a manual asset.</aside></details>\n<details><summary>Household and documents</summary><small>Tools → Personal · Household &amp; documents</small><p>Set labels for people, split a shared expense and mark settlement when repaid. Use Tax documents to track paperwork. These labels share the same ledger.</p><aside><strong>Example</strong> · For a ₹1,000 dinner split evenly, a ₹500 repayment settles the other share. Check that the settlement and imported credit refer to one event.</aside></details>\n<details><summary>CSV, reports and printing</summary><small>Command Centre → Accountant report</small><p>Check the reporting period and covered accounts before exporting. For a subset use Export filtered CSV from commands. Use Print / PDF for a readable copy. Review the contents before sharing.</p><aside><strong>Example</strong> · For one category open its Spending Mix bar first. Compare exported rows to the filtered total. A CSV or printed report cannot restore the entire dashboard.</aside></details>\n<details><summary>Appearance, motion and privacy</summary><small>Tools → Display · Settings → Device</small><p>Choose Crystal, Graphite or Aurora and set light or dark separately. Adjust motion and readability in Display. Adaptive responds to slow frames. System reduced motion takes priority. Privacy blur and presentation shield hide information on screen.</p><aside><strong>Example</strong> · Keep Graphite and switch to light for daytime. To protect stored records use Settings → Privacy → Enable encrypted lock. Keep your passphrase safe.</aside></details>\n<details><summary>Back up and move devices</summary><small>Tools → Safety · Data health &amp; portability</small><p>Create an encrypted backup, store it separately and use Review backup to check dates, counts and balances. Portable HTML can carry financial data inside the file. Keep it private. Use the same browser profile and file location when returning.</p><aside><strong>Example</strong> · Before changing versions, keep the old file and backup. Back up the destination too. A full restore replaces destination records. Verify totals before retiring either copy.</aside></details>\n<details><summary>Recovery and missing records</summary><small>Command Centre → Recovery</small><p>Check the edition, browser profile, file location, date range and filters first. Inspect Changes &amp; recycle bin and restore points. Review the proposed records before recovering. Undo last save requires a previous snapshot.</p><aside><strong>Example</strong> · If the ledger looks empty after moving a file, reopen the original location. Avoid clearing browser storage. A lost encryption passphrase cannot be recovered.</aside></details>\n<details><summary>Simple and Advanced</summary><small>Home → Simple or Advanced</small><p>Simple shows fewer Home groups and a shorter Tools menu. Advanced is the default. Both use the same accounts, filters and history. In Simple, select All tools for temporary access to every workspace tab.</p><aside><strong>Example</strong> · Choose Simple for daily logging. Open Tools → All tools → Reconcile at month end.</aside></details>\n<details><summary>Customize Home</summary><small>Home → Customize</small><p>Tick the groups you want and choose Save Home. Each mode remembers a separate layout. A group only appears when the selected period has applicable content. Use default groups and save to reset the current mode.</p><aside><strong>Example</strong> · Hide Budget and EMIs in Simple and keep the chart in Advanced. Your payments still count in both.</aside></details>\n<details><summary>Contextual help</summary><small>Home or workspace card → ?</small><p>Open the built-in guide at the relevant topic. Search by task or expand another heading. Close the guide to return to the workspace.</p><aside><strong>Example</strong> · On the timeline, select ? to read about upcoming payments.</aside></details>\n<details><summary>Reconciliation</summary><small>Tools → Reconcile</small><p>Choose an account. Compare balance checks a closing amount. Match file also checks opening balance, statement dates, descriptions, signed movements and running balances. Enter balances for the same period and use posting order. Save review records the check without adjusting your balance.</p><aside><strong>Example</strong> · If the statement ends ₹500 below your ledger, check for a missing debit or an extra credit. Check the opening gap before adding any entry.</aside></details>\n<details><summary>Import compatibility</summary><small>Tools → Import → Check a file</small><p>Choose the destination account, date order and statement. Check only reads the file without importing. Review flagged dates, amounts, possible duplicates and gaps. Only the first 80 flagged records are listed. Confirm extracted PDF or OCR text against the source. Open import and select the file again when ready.</p><aside><strong>Example</strong> · For a day-first statement, 04/05 means 4 May. Check a known payment before confirming the import.</aside></details>\n<details><summary>Unified timeline</summary><small>Home → Timeline</small><p>Browse a report month or the next 90 days starting today. Filter by account, activity and status. Recorded entries and future entries come from the ledger. Unposted recurring bills appear as scheduled or past due. More events shows the next 35 items.</p><aside><strong>Example</strong> · Compare salary day with a scheduled EMI. Posting the linked bill replaces its scheduled occurrence for that cycle. A separately entered payment may still need review.</aside></details>\n<details><summary>Backup health</summary><small>Home → Backup</small><p>The date tracks the export request. Keep a copy outside the browser and select Verify file to check readability and compare ordered record lists. Preferences are excluded. Verification expires on save or reload.</p><aside><strong>Example</strong> · A requested download may have been cancelled. Find the saved file and check it before switching devices or replacing your HTML.</aside></details></div>")
  const root=modal.querySelector('.mc-book')
  filterManual(root)
  root.querySelector('input').focus({preventScroll:true})
@@ -15076,7 +15117,7 @@ function displayDesk(){
  line('Intervals over 26 ms',motionStats.slow)+
  '<p>Adaptive pauses secondary effects when several frames run long. System reduced motion takes priority.</p><p id="live-frame">Measuring live frames…</p>'+button('Run performance test',testMotion)+
  button('Display options',()=>ask('Display options',select('motionMode','Effects',modes,prefs.motionMode||'auto')+select('density','Spacing',['Comfortable','Compact'],prefs.density),f=>commit(d=>Object.assign(d.prefs,f)))))+
- block('Quick access','<p>Press Ctrl + K to find a page, enter a ledger query or add an entry. Focus opens one panel at full width. Escape returns to the dashboard.</p>'+button('Presentation shield',shield)+button('Open commands',openPalette)+button('Arrange dashboard',arrangeHome)+button('Browse records',()=>openPulse('Ledger')))+
+ block('Quick access','<p>Press Ctrl + K to find a page, enter a ledger query or add an entry. Focus opens one panel at full width. Escape returns to the dashboard.</p>'+button('Presentation shield',shield)+button('Open commands',openPalette)+button('Arrange dashboard',arrangeHome)+button('Customize Home',homePreferences)+button('Backup health',backupDetails)+button('Browse records',()=>openPulse('Ledger')))+
  block('Inspect totals',Object.entries({Income:'Income',Expense:'Spending',Refund:'Refunds',Investment:'Investments','Loan payment':'Loan payments',Transfer:'Transfers'}).map(([type,label])=>{
  const rows=monthRows(period).filter(t=>t.type===type)
  return line(label,money(sum(rows,t=>t.amount)),button('View '+rows.length,()=>previewRows(label,rows)))
@@ -15102,6 +15143,9 @@ function openPalette(){
  const fixed=actions.length
  const tools=[
  ['+ Quick log',openQuickLog],
+ ['Customize Home',homePreferences],
+ ['Backup health',backupDetails],
+ ['Import compatibility centre',()=>{showDesk('Import');compatibilityCheck()}],
  ['User guide',()=>{if(!active)openPulse('Settings');openManual()}],
  ['Add full entry',()=>{openPulse('Ledger');edit('entries')}],
  ['Import statement',()=>{desk='Import';openPulse('Desk')}],
@@ -15151,7 +15195,7 @@ function focusTools(){
  b.className='focus-button';b.type='button';b.textContent='⛶';b.title='Focus panel'
  b.setAttribute('aria-label','Focus '+(head.querySelector('h2')?.textContent||'panel'))
  b.onclick=()=>{panel.classList.toggle('panel-focus');b.setAttribute('aria-pressed',panel.classList.contains('panel-focus'));panel.scrollIntoView({block:'start'})}
- head.append(b)
+ head.append(helpButton(head.querySelector('h2')?.textContent||'Panel'),b)
  }
 }
 
@@ -15407,6 +15451,258 @@ function crossSearch(q){
  const matches=collections.filter(k=>k!=='entries').flatMap(k=>db[k].filter(t=>merchantKey([t.name,t.last,t.category,t.note].join(' ')).includes(key)).map(t=>[k,t]))
  return matches.length?block('Related records · '+matches.length,matches.slice(0,30).map(([k,t])=>line(t.name,k,button('Open',()=>edit(k,t)))).join('')+(matches.length>30?'<p>First 30 results. Refine your search to narrow the list.</p>':''),'','wide'):''
 }
+// Presentation choices live in the existing ledger. They never filter financial totals.
+const homePanels=[
+ ['kpi-grid','Income and expense totals'],['qcap-card','Quick entry shortcuts'],
+ ['due-strip','Upcoming payments'],['nudge-pill','Spending reminder'],
+ ['alloc-card','Outflow allocation'],['split-grid','Spending groups'],
+ ['bento-main','Cash flow and breakdown'],['bento-2','Budget and EMIs'],
+ ['bento-3','Income and activity']
+]
+const simplePanels=['kpi-grid','due-strip','bento-main','bento-2']
+const isSimple=()=>db.prefs.homeMode==='Simple'
+function visiblePanels(){
+ const saved=db.prefs[isSimple()?'simplePanels':'advancedPanels']
+ return Array.isArray(saved)?saved:isSimple()?simplePanels:homePanels.map(([k])=>k)
+}
+function applyHomePanels(){
+ const selected=visiblePanels()
+ app.classList.toggle('mc-simple',isSimple())
+ for(const [k] of homePanels){
+ const panel=app.querySelector('#app > .stack > .'+k)
+ if(panel)panel.classList.toggle('mc-omitted',!selected.includes(k))
+ }
+}
+function showDesk(name){
+ desk=name
+ openPulse('Desk')
+}
+function homePreferences(){
+ if(!active)showDesk('Display')
+ const saved=visiblePanels(),key=isSimple()?'simplePanels':'advancedPanels'
+ const reset=isSimple()?simplePanels:homePanels.map(([k])=>k)
+ ask('Customize Home · '+(isSimple()?'Simple':'Advanced'),
+ '<p>Show these groups when they apply to the selected period. Each mode remembers its own choices. Hidden cards still count in your totals.</p><div class="mc-options">'+
+ homePanels.map(([k,title])=>'<label><input type="checkbox" name="'+k+'" '+(saved.includes(k)?'checked':'')+'> '+esc(title)+'</label>').join('')+
+ '</div>'+button('Use default groups',()=>{for(const [k] of homePanels)modal.querySelector('[name="'+k+'"]').checked=reset.includes(k)}),
+ async f=>{
+ await commit(d=>{d.prefs[key]=homePanels.map(([k])=>k).filter(k=>f[k])},undefined,{settings:true})
+ modal.close();S.tab='home';render()
+ },'Save Home')
+}
+let extraTools=false
+function deskButtons(){
+ const basics=['Import','Plan','Search','Timeline','Display','Safety']
+ const compact=isSimple()&&!extraTools
+ return sections.filter(k=>!compact||basics.includes(k)||k===desk).map(k=>button(k,()=>goDesk(k),k===desk?'primary':'')).join('')+
+ (isSimple()?button(compact?'All tools':'Fewer tools',()=>{extraTools=!extraTools;draw()}):'')
+}
+async function setHomeMode(mode){
+ if(!['Advanced','Simple'].includes(mode))return
+ await commit(d=>{d.prefs.homeMode=mode},undefined,{settings:true})
+ extraTools=false
+ if(active)draw()
+ else render()
+}
+function backupState(){
+ const stamp=db.prefs.backupAt
+ const age=validDate(stamp||'')?Math.round((Date.parse(today())-Date.parse(stamp))/86400000):-1
+ const overdue=age<0||age>assumptions().backup
+ const when=age<0?'No dated export':age===0?'Requested today':'Requested '+age+'d ago'
+ return {when,overdue}
+}
+let verifiedLedger=-1,verification=''
+function recordCheck(candidate){
+ const matches=collections.every(k=>candidate[k].length===db[k].length&&candidate[k].every((row,i)=>JSON.stringify(row)===JSON.stringify(db[k][i])))
+ verifiedLedger=revision
+ verification=matches?'Readable · record lists match':'Readable · record lists differ'
+ updateHealth()
+}
+function updateHealth(){
+ const el=app.querySelector('.mc-health')
+ if(!el)return
+ const status=backupState()
+ el.dataset.due=String(status.overdue)
+ el.textContent='Backup · '+(verifiedLedger===revision?verification:status.when)
+}
+function backupDetails(){
+ if(!active)showDesk('Safety')
+ const {when,overdue}=backupState()
+ ask('Backup health',line('Last export request',when)+line('Reminder interval',assumptions().backup+' days')+
+ line('File check this session',verifiedLedger===revision?verification:'Check a saved file')+
+ '<p>'+(overdue?'A fresh backup is due. ':'')+'An export request cannot confirm a saved file. Check a copy to validate readability and compare ordered record lists. This excludes preferences. The result expires on your next save or reload.</p>'+
+ button('Back up everything',backupDialog,'primary')+button('Verify file',verifyBackup)+button('Recovery',()=>{modal.close();openPulse('Recovery')}))
+}
+function addHomeControls(launch){
+ const row=document.createElement('div')
+ row.className='mc-home-controls'
+ const add=(label,action,cls='')=>{
+ const el=document.createElement('button')
+ el.type='button';el.className='btn '+cls;el.textContent=label
+ el.onclick=()=>Promise.resolve().then(action).catch(report)
+ row.append(el);return el
+ }
+ const choices=document.createElement('div')
+ choices.className='mc-modes';choices.setAttribute('role','group');choices.setAttribute('aria-label','Home mode')
+ for(const mode of ['Simple','Advanced']){
+ const current=isSimple()===(mode==='Simple')
+ const b=add(mode,()=>{if(!current)return setHomeMode(mode)})
+ b.setAttribute('aria-pressed',String(current));choices.append(b)
+ }
+ row.prepend(choices)
+ add('Customize',homePreferences)
+ add('Timeline',()=>showDesk('Timeline'))
+ add('Backup',backupDetails,'mc-health')
+ const help=add('?',()=>{showDesk('Display');topicHelp('Simple and Advanced')},'mc-help')
+ help.setAttribute('aria-label','Help with Home')
+ launch.append(row)
+}
+function topicHelp(title){
+ openManual()
+ const root=modal.querySelector('.mc-book')
+ const topic=[...root.querySelectorAll('details')].find(d=>d.querySelector('summary').textContent.toLowerCase().includes(title.toLowerCase()))
+ if(!topic)return
+ topic.open=true
+ topic.querySelector('summary').focus({preventScroll:true})
+ topic.scrollIntoView({block:'nearest'})
+}
+const deskHelp={Reconcile:'Reconciliation',Overview:'Rules and recurring',Import:'Import compatibility',Plan:'salary cycle',Calendar:'Calendar and reminders',Search:'Correct or find',Review:'Financial health',Cards:'Rewards and purchase',Personal:'Household and documents',Display:'Appearance, motion',Safety:'Backup health',Timeline:'Unified timeline',AI:'Optional model'}
+const routeHelp={Centre:'Read the Command',Control:'Reconciliation',Recovery:'Recovery and missing',Accounts:'Manage bank',Overview:'Manage bank',Ledger:'Correct or find',Settings:'Where is Advanced',Wealth:'Net worth',Forecast:'Forecast and',Planner:'Goals, loans',Merchants:'Merchant refunds',Insights:'Categories and trends'}
+function helpButton(title){
+ const rules=[[/reconcil|account checks|statement coverage/i,'Reconciliation'],[/import|statement format/i,'Import compatibility'],[/backup|database health|local records/i,'Backup health'],[/transfer|installment|refund/i,'Card bills'],[/timeline/i,'Unified timeline'],[/forecast|low points|events/i,'Forecast and'],[/motion|privacy|device/i,'Appearance, motion'],[/reward/i,'Rewards and purchase'],[/goal|loan|insurance/i,'Goals, loans'],[/budget|salary/i,'salary cycle'],[/net worth|asset|wealth/i,'Net worth'],[/merchant/i,'Merchant refunds']]
+ const target=rules.find(([pattern])=>pattern.test(title))?.[1]||(page==='Desk'?deskHelp[desk]:routeHelp[page])
+ const help=document.createElement('button')
+ help.type='button';help.className='mc-help';help.textContent='?'
+ help.setAttribute('aria-label','Help with '+title)
+ help.onclick=()=>topicHelp(target||'First five')
+ return help
+}
+
+// Build only the requested month or the next 90 days. Work in paise throughout.
+let streamState={scope:'Report month',account:'',type:'',status:'',offset:0},streamCache
+function financialStream(){
+ const now=today(),upcoming=streamState.scope==='Next 90 days'
+ const from=upcoming?now:period+'-01',to=upcoming?isoDay(now,89):due({day:31},period)
+ const key=from+'|'+to+'|'+now
+ if(streamCache?.db===db&&streamCache.key===key)return streamCache.rows
+ const events=[],posted=new Set()
+ for(const t of db.entries){
+ if(t.bill&&t.cycle)posted.add(t.bill+'|'+t.cycle)
+ if(t.date>=from&&t.date<=to)events.push({t,date:t.date,status:t.date>now?'Future entry':'Recorded'})
+ }
+ for(let m=from.slice(0,7);m<=to.slice(0,7);m=shift(m,1)){
+ for(const t of db.bills){
+ if(t.start>m||t.end&&t.end<m||posted.has(t.id+'|'+m))continue
+ const date=due(t,m)
+ if(date>=from&&date<=to)events.push({t,date,status:date<now?'Past due':'Scheduled'})
+ }
+ if(m===to.slice(0,7))break
+ }
+ events.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)
+ streamCache={db,key,rows:events}
+ return events
+}
+function timelineDesk(){
+ const s=streamState
+ if(s.period!==period){s.scope="Report month";s.period=period;s.offset=0}
+ if(s.account&&!db.accounts.some(a=>a.id===s.account))s.account=''
+ const rows=financialStream().filter(({t,status})=>(!s.account||t.account===s.account||t.to===s.account)&&(!s.type||s.type===t.type)&&(!s.status||s.status===status))
+ const controls='<div id="mc-stream">'+select('scope','Window',['Report month','Next 90 days'],s.scope)+select('account','Account',[['','All accounts'],...accList()],s.account)+select('type','Activity',[['','All types'],...types],s.type)+select('status','Status',[['','All statuses'],'Recorded','Future entry','Scheduled','Past due'],s.status)+'</div>'
+ const pageSize=35
+ if(s.offset>=rows.length)s.offset=0
+ const move=n=>{s.offset+=n;draw();main.querySelector('#mc-stream')?.scrollIntoView({block:'center'})}
+ const nav=(s.offset?button('Previous events',()=>move(-pageSize)):'')+(s.offset+pageSize<rows.length?button('More events',()=>move(pageSize)):'')
+ const body=rows.slice(s.offset,s.offset+pageSize).map(({t,date,status})=>{
+ const transfer=t.type==='Transfer'
+ const change=transfer&&s.account===t.to?t.amount:signed(t)
+ const direction=transfer?'Moved':change<0?'Out':'In'
+ const account=accountName(t.account)+(t.to?' → '+accountName(t.to):'')
+ return '<article class="mc-event"><small>'+esc(date+' · '+status+' · '+t.type)+'</small>'+line(hidden?'Private':t.name,direction+' '+money(Math.abs(change)))+'<small>'+esc(hidden?'Private account':account)+'</small></article>'
+ }).join('')
+ return block('Unified timeline',controls+'<p>Entries and recurring schedules by date. Linking a posted payment to its cycle removes that scheduled occurrence. An unlinked entry may appear alongside a schedule.</p>'+
+ '<strong role="status">'+(rows.length?(s.offset+1)+'–'+Math.min(rows.length,s.offset+pageSize)+' of '+rows.length:'No matching events')+'</strong>'+body+nav,
+ button('Financial calendar',()=>goDesk('Calendar')),'wide')
+}
+function wireStream(){
+ const form=main.querySelector('#mc-stream')
+ if(!form)return
+ form.onchange=e=>{
+ const name=e.target.name
+ streamState[name]=e.target.value;streamState.offset=0;draw()
+ main.querySelector('#mc-stream [name="'+name+'"]')?.focus({preventScroll:true})
+ }
+}
+function signedText(n){return hidden?'••••':(n<0?'−':n>0?'+':'')+money(Math.abs(n))}
+function explainGap(account,result){
+ const {lines,unmatched,openingGap,ledgerGap,difference}=result
+ const missing=lines.filter(t=>t.flag!=='Matched')
+ const external=sum(missing,signed),local=sum(unmatched,t=>movement(account,t))
+ const mismatch=lines.filter(r=>r.runningBalance!=null&&r.runningBalance!==r.running)
+ const cause=openingGap?'Check the prior statement closing and the starting balance first.':difference?'Check the statement dates, debit and credit signs, and omitted rows.':mismatch.length?'Check posting order and the first running balance mismatch.':missing.length||unmatched.length?'Review unmatched items below. Check descriptions, references and duplicate transactions.':'Statement and ledger agree for this range.'
+ return '<section class="mc-explain"><h3>Why balances differ</h3><p>Statement minus ledger. Each signed line contributes to the closing gap.</p>'+
+ line('Opening difference',signedText(openingGap))+line('Unmatched statement · '+missing.length,signedText(external))+
+ line('Subtract unmatched ledger · '+unmatched.length,signedText(-local))+line('Unexplained by file rows',signedText(difference))+
+ line('Closing difference',signedText(ledgerGap))+'<p>'+cause+(mismatch.length?' First balance mismatch on '+esc(mismatch[0].date)+'.':'')+'</p></section>'
+}
+function resolveClosing(a,delta){
+ const candidates=monthRows(period).filter(t=>movement(a,t)===-delta&&delta!==0)
+ return '<p>'+(delta===0?'The closing amounts agree. Match the statement to check for offsetting differences.':'The statement is '+(delta>0?'higher':'lower')+' than the ledger. Compare both opening amounts and match the original rows before adjusting anything.')+'</p>'+
+ (candidates.length?line('Same amount with opposite effect',candidates.length+' possible items',button('Inspect',()=>previewRows('Possible matches only',candidates))):'')+button('Match statement',()=>statementCheck(a))
+}
+function reconciliationDesk(){
+ return block('Reconciliation',db.accounts.map(a=>{
+ const check=(db.prefs.checks||[]).find(x=>x.account===a.id&&x.from===period+'-01'&&x.to===due({day:31},period))
+ const status=!check?'Unchecked':!check.valid?'Changed · recheck':check.issues||check.ledgerGap||check.difference||check.openingGap?check.issues+' exceptions · gap '+signedText(check.ledgerGap):'Matched'
+ return line(hidden?'Private account':accountName(a.id),status,button('Compare balance',()=>reconcile(a))+button('Match file',()=>statementCheck(a)))
+ }).join('')||'<p>Add an account before matching a file.</p>',button('Import',()=>goDesk('Import')),'wide')
+}
+
+function compatibilityDesk(){
+ return block('Import compatibility centre','<p>Check a file locally before posting anything. Choose an account to use its saved column mapping.</p>'+
+ '<details><summary>Accepted formats and layout</summary><p>CSV or tab-separated TXT and XLS/XLSX need a date, description and either a signed amount or debit and credit columns. Add a running balance in posting order for extra checks. Use Recovery → Statement formats to map custom headers.</p><p>Text PDFs and .ocr.txt need manual review. Scans can miss rows. For backup JSON, use Safety → Review backup.</p></details>'+
+ button('Check a file',compatibilityCheck,'primary')+button('Statement formats',()=>openPulse('Recovery')),'','wide')
+}
+function compatibilityCheck(){
+ if(!db.accounts.length)return edit('accounts')
+ ask('Check import compatibility',select('account','Account layout',accList())+dateChoice()+
+ input('file','Statement','','file','required accept=".csv,.txt,.xlsx,.xls,.pdf"')+
+ '<p>Read-only check. No entries will be saved.</p>',async(f,form)=>{
+ const file=f.file
+ form.querySelector('footer button').disabled=true
+ const retry=button('Choose another file',compatibilityCheck)
+ try{
+ if(!/\.(csv|txt|xlsx?|pdf)$/i.test(file.name))throw Error('Choose a supported statement file.')
+ const rows=await statement(file,f.account,{order:f.order})
+ if(!form.isConnected||!modal.open)return
+ if(!rows.length)throw Error('No readable records. For scanned images, export CSV or use a reviewed .ocr.txt file.')
+ const {bad,checked}=checkSequence(rows)
+ const issues=[],keys=new Set()
+ const key=t=>JSON.stringify([t.date,t.amount,Math.sign(signed(t)),merchantKey(t.name)])
+ for(const t of db.entries)if(t.account===f.account)keys.add(key(t))
+ let flagged=0
+ rows.forEach((t,i)=>{
+ const reasons=[]
+ if(!validDate(t.date))reasons.push('check date and date order')
+ if(!t.name?.trim())reasons.push('missing description')
+ if(!Number.isSafeInteger(t.amount)||t.amount<=0)reasons.push('check amount or conflicting debit and credit')
+ if(t.type==='Transfer')reasons.push('record both accounts separately as one transfer')
+ if(bad.has(i))reasons.push('running balance gap')
+ if(keys.has(key(t)))reasons.push('possible duplicate')
+ keys.add(key(t))
+ if(t.format==='OCR')reasons.push('confirm OCR')
+ if(reasons.length){flagged++;if(issues.length<80)issues.push(line('Record '+(i+1),reasons.join(' · ')))}
+ })
+ const uncertain=/\.(pdf|ocr\.txt)$/i.test(file.name)
+ ask('Compatibility results',line('Detected records',rows.length)+line('Need review',flagged)+
+ line('Running balance checks',checked?bad.size+' gaps in '+checked:'No adjacent balances')+
+ '<p>'+(uncertain?'Check every extracted record against the original. ':'')+'Numbers refer to detected records, excluding headers. This check cannot detect every missing line. Confirm signs, totals and the selected account before importing.</p>'+
+ (flagged>80?'<p>First 80 flagged records shown.</p>':'')+issues.join('')+retry+button('Open import',importFile))
+ }catch(err){
+ if(form.isConnected&&modal.open)ask('File needs attention','<p>'+esc(err.message)+'</p><p>Check the header names, worksheet and date order. Export a CSV if the source cannot be read.</p>'+retry+button('Open Recovery',()=>{modal.close();openPulse('Recovery')}))
+ }
+ },'Check only')
+}
+
 
 boot().catch(e=>{document.getElementById('app').textContent='Unable to open the database. Your saved data has not been cleared. '+e.message;report(e)})
 if(location.protocol!=='file:'&&'serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('./sw.js')

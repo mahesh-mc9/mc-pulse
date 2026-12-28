@@ -1,4 +1,4 @@
-const sections=['Overview','Import','Plan','Calendar','Search','Review','Cards','Personal','Display','Safety',...(edition==='Online'?['AI']:[])]
+const sections=['Overview','Import','Plan','Calendar','Search','Review','Cards','Personal','Display','Safety','Timeline','Reconcile',...(edition==='Online'?['AI']:[])]
 let desk='Overview',calMode='Actual',question='',currentHits=[],lastDuplicateScan=null
 function workspaceTabs(){
  const el=document.createElement('div')
@@ -12,13 +12,14 @@ function workspaceTabs(){
 }
 function goDesk(s){desk=s;draw();window.scrollTo(0,0)}
 function workspace(){
- const bar=sections.map(s=>button(s,()=>goDesk(s),s===desk?'primary':'')).join('')
- const labels={Display:'Display & shortcuts',Review:'Financial health',Cards:'Card intelligence',Personal:'Household & documents',Overview:'Rules & confidence',Import:'Statement review',Plan:'Spending plan',Calendar:'Financial calendar',Search:'Search the ledger',Safety:'Data health & portability',AI:'Optional AI assistant'}
+ const bar=deskButtons()
+ const labels={Timeline:'Financial timeline',Reconcile:'Reconciliation',Display:'Display & shortcuts',Review:'Financial health',Cards:'Card intelligence',Personal:'Household & documents',Overview:'Rules & confidence',Import:'Statement review',Plan:'Spending plan',Calendar:'Financial calendar',Search:'Search the ledger',Safety:'Data health & portability',AI:'Optional AI assistant'}
  const header='<section class="wide ed-head"><div class="ed-heading"><div><small>'+edition.toUpperCase()+' · '+(portableSeed?'PORTABLE COPY':'MC PULSE')+'</small><h2>'+labels[desk]+'</h2></div>'+workspaceStepper()+'</div><nav aria-label="Workspace">'+bar+'</nav></section>'
- const content={Display:displayDesk,Review:reviewFinance,Cards:cardDesk,Personal:personalDesk,Overview:overviewDesk,Import:importDesk,Plan:planDesk,Calendar:calendarDesk,Search:searchDesk,Safety:safetyDesk,AI:()=>aiPanel()}
- return header+content[desk]()
+ const content={Timeline:timelineDesk,Reconcile:reconciliationDesk,Display:displayDesk,Review:reviewFinance,Cards:cardDesk,Personal:personalDesk,Overview:overviewDesk,Import:importDesk,Plan:planDesk,Calendar:calendarDesk,Search:searchDesk,Safety:safetyDesk,AI:()=>aiPanel()}
+ return header+(desk==='Import'?compatibilityDesk():'')+content[desk]()
 }
 function wireWorkspace(){
+ if(desk==='Timeline')wireStream()
  main.querySelector('.mc-prev')?.setAttribute('aria-label','Previous month');main.querySelector('.mc-next')?.setAttribute('aria-label','Next month')
  if(desk==='Display')liveMeter()
  if(desk==='Import')wireInbox()
